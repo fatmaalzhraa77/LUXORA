@@ -1,23 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../widgets/app_background.dart';
-<<<<<<< HEAD
-
-class ExploreScreen extends StatelessWidget {
-  const ExploreScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBackground(
-      child: const Center(
-        child: Text(
-          "Explore Screen",
-          style: TextStyle(fontSize: 24),
-=======
 import 'details_screen.dart';
 import 'favorites.dart';
 
 class ExploreScreen extends StatefulWidget {
-  final bool showBackButton; // 🔥 جديد
+  final bool showBackButton;
 
   const ExploreScreen({super.key, this.showBackButton = false});
 
@@ -26,12 +13,10 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
 
-    /// 🔵 Dummy Data
     final luxorPlaces = [
       Place(
         title: "Luxor Temple",
@@ -70,8 +55,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
       child: SafeArea(
         child: Column(
           children: [
-
-            /// 🔙 يظهر بس لو جاي من favorites
             if (widget.showBackButton)
               Row(
                 children: [
@@ -83,7 +66,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ),
                 ],
               ),
-
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
@@ -91,25 +73,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
-                      /// 🔷 Logo
                       Center(
                         child: Image.asset(
                           'assets/images/logo_trans.png',
                           height: screenHeight * 0.14,
                         ),
                       ),
-
                       const SizedBox(height: 20),
-
-                      /// 🟡 Luxor
                       sectionHeader("Luxor"),
                       const SizedBox(height: 14),
                       placesRow(luxorPlaces, screenHeight),
-
                       const SizedBox(height: 26),
-
-                      /// 🟡 Aswan
                       sectionHeader("Aswan"),
                       const SizedBox(height: 14),
                       placesRow(aswanPlaces, screenHeight),
@@ -119,15 +93,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
           ],
->>>>>>> 7feba44 (my work before pulling)
         ),
       ),
     );
   }
-<<<<<<< HEAD
-=======
 
-  /// 🟢 Row
   Widget placesRow(List<Place> places, double screenHeight) {
     return Row(
       children: [
@@ -138,7 +108,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  /// 🔵 Card
   Widget placeCard(Place place, double screenHeight) {
     final isFav = favoritePlaces.contains(place);
 
@@ -169,8 +138,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            /// 🖼 Image (🔥 بدون القلب)
             ClipRRect(
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(18),
@@ -182,8 +149,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 fit: BoxFit.cover,
               ),
             ),
-
-            /// 📝 Text
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Column(
@@ -214,7 +179,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 }
 
-/// 🟡 Section Header
 Widget sectionHeader(String title) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -237,7 +201,6 @@ Widget sectionHeader(String title) {
   );
 }
 
-/// 🧱 Model
 class Place {
   final String title;
   final String subtitle;
@@ -264,5 +227,4 @@ class Place {
   @override
   int get hashCode =>
       title.hashCode ^ lat.hashCode ^ lng.hashCode;
->>>>>>> 7feba44 (my work before pulling)
 }

@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
-=======
 import 'package:luxora/screens/home/favorite_list_screen.dart';
->>>>>>> 7feba44 (my work before pulling)
+
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
 import '../auth/login_screen.dart';
 import '../profile/profile_screen.dart';
-<<<<<<< HEAD
-import 'languages_screen.dart'; // تأكدي إنك عملتي الملف هنا
-=======
 import 'languages_screen.dart';
-import 'favorite_list_screen.dart';
->>>>>>> 7feba44 (my work before pulling)
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -65,12 +58,7 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 40),
 
-<<<<<<< HEAD
-              _item(Icons.favorite_border, "Favourite List"),
-
-              // 🔹 Language Item مع فتح صفحة اللغات
-=======
-              /// ❤️ Favourite List (تم التعديل هنا)
+              /// ❤️ Favourite List
               _item(
                 Icons.favorite_border,
                 "Favourite List",
@@ -85,7 +73,6 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               /// 🌍 Language
->>>>>>> 7feba44 (my work before pulling)
               _item(
                 Icons.language,
                 "Language",
@@ -99,10 +86,7 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
 
-<<<<<<< HEAD
-=======
               /// 👤 Profile
->>>>>>> 7feba44 (my work before pulling)
               _item(
                 Icons.person_outline,
                 "Profile",
@@ -116,10 +100,7 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
 
-<<<<<<< HEAD
-=======
               /// 🌙 Dark Mode
->>>>>>> 7feba44 (my work before pulling)
               ListTile(
                 leading: const Icon(
                   Icons.dark_mode_outlined,
@@ -132,10 +113,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
 
-<<<<<<< HEAD
-=======
               /// 🚪 Logout
->>>>>>> 7feba44 (my work before pulling)
               _item(
                 Icons.logout,
                 "Log out",
@@ -156,11 +134,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-<<<<<<< HEAD
-  // 🔹 Reusable Settings Item
-=======
-  /// 🔹 Reusable Item
->>>>>>> 7feba44 (my work before pulling)
   static Widget _item(
     IconData icon,
     String title, {

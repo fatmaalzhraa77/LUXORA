@@ -1,18 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../widgets/app_background.dart';
 
-<<<<<<< HEAD
-class ChatScreen extends StatelessWidget {
-  const ChatScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBackground(
-      child: const Center(
-        child: Text(
-          "Chat Screen",
-          style: TextStyle(fontSize: 24),
-=======
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
@@ -66,7 +54,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  /// ✅ Typing indicator (3 animated dots)
+  /// ✅ Typing indicator
   Widget typingIndicator() {
     return Padding(
       padding: const EdgeInsets.all(10),
@@ -119,14 +107,13 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           children: [
 
-            /// TOP BAR
+            /// 🔝 TOP BAR
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
 
-                  /// TITLE
                   const Text(
                     "Chat Assistant",
                     style: TextStyle(
@@ -135,13 +122,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
 
-                  /// BACK BUTTON "<"
                   Align(
                     alignment: Alignment.centerLeft,
                     child: GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
+                      onTap: () => Navigator.pop(context),
                       child: const Text(
                         "<",
                         style: TextStyle(
@@ -153,7 +137,6 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
 
-                  /// BOT IMAGE
                   const Align(
                     alignment: Alignment.centerRight,
                     child: CircleAvatar(
@@ -165,7 +148,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
 
-            /// MESSAGES
+            /// 💬 MESSAGES
             Expanded(
               child: ListView(
                 children: [
@@ -175,7 +158,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
 
-            /// INPUT AREA
+            /// ✏️ INPUT
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               margin: const EdgeInsets.all(10),
@@ -217,7 +200,6 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
           ],
->>>>>>> 7feba44 (my work before pulling)
         ),
       ),
     );
