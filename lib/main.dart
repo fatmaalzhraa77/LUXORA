@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
 import 'core/app_colors.dart';
 import 'screens/splash/splash_screen.dart';
+<<<<<<< HEAD
 
 void main() {
+=======
+import 'screens/home/favorites.dart'; // ✅ التصحيح هنا
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await loadFavorites(); // 🔥 تحميل الفافوريت قبل تشغيل الأبلكيشن
+
+>>>>>>> 7feba44 (my work before pulling)
   runApp(const MyApp());
 }
 
@@ -18,7 +28,10 @@ class MyApp extends StatelessWidget {
         primaryColor: AppColors.primary,
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
+<<<<<<< HEAD
           
+=======
+>>>>>>> 7feba44 (my work before pulling)
         ),
         scaffoldBackgroundColor: Colors.transparent,
         appBarTheme: const AppBarTheme(
@@ -34,6 +47,7 @@ class MyApp extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
+<<<<<<< HEAD
           
         ),
     inputDecorationTheme: InputDecorationTheme(
@@ -52,6 +66,25 @@ class MyApp extends StatelessWidget {
       ),
 
       // 👈 أول صفحة
+=======
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.transparent,
+          hintStyle: const TextStyle(color: Colors.grey),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Colors.grey, width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Colors.grey, width: 1),
+          ),
+        ),
+      ),
+
+      /// 👈 زي ما انتي عايزة
+>>>>>>> 7feba44 (my work before pulling)
       home: const SplashScreen(),
     );
   }
