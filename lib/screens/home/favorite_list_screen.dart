@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../widgets/app_background.dart';
+import '../../core/app_colors.dart'; // 👈 مهم
 import '../home/explore_screen.dart';
 import '../home/details_screen.dart';
 import 'favorites.dart';
@@ -14,14 +15,15 @@ class FavoriteListScreen extends StatefulWidget {
 class _FavoriteListScreenState extends State<FavoriteListScreen> {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return AppBackground(
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-
-              /// 🔙 زرار الرجوع فقط
+              /// 🔙 Back
               Row(
                 children: [
                   IconButton(
@@ -35,14 +37,14 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
 
               const SizedBox(height: 10),
 
-              /// 🔵 العنوان (🔥 جديد فوق اللوجو)
+              /// ✅ العنوان زي Settings 100%
               const Center(
                 child: Text(
                   "Favourite List",
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF5B6CFF), // نفس لون UI
+                    color: AppColors.primary, // 👈 نفس اللون بالظبط
                   ),
                 ),
               ),
@@ -64,9 +66,11 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text("No favorites yet 😢"),
+                            Text(
+                              "No favorites yet 😢",
+                              style: theme.textTheme.bodyMedium,
+                            ),
                             const SizedBox(height: 10),
-
                             ElevatedButton(
                               onPressed: () {
                                 Navigator.push(
@@ -77,7 +81,12 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                                   ),
                                 );
                               },
-                              child: const Text("Go to Explore"),
+                              child: Text(
+                                "Go to Explore",
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.colorScheme.onPrimary,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -90,20 +99,25 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: theme.brightness == Brightness.light
+                                  ? const Color(0xFFEDEFF5)
+                                  : theme.cardColor,
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.08),
+                                  color: theme.shadowColor.withOpacity(0.1),
                                   blurRadius: 8,
                                 ),
                               ],
+                              border: Border.all(
+                                color: theme.colorScheme.outline.withOpacity(0.3),
+                                width: 0.5,
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-
-                                /// 🖼 Image
+                                /// Image
                                 ClipRRect(
                                   borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(18),
@@ -116,7 +130,7 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                                   ),
                                 ),
 
-                                /// 📝 Text
+                                /// Text
                                 Padding(
                                   padding: const EdgeInsets.all(10),
                                   child: Column(
@@ -124,46 +138,44 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                                     children: [
                                       Text(
                                         place.title,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.bold),
+                                        style: theme.textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         place.subtitle,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey,
-                                        ),
+                                        style: theme.textTheme.bodySmall,
                                       ),
                                     ],
                                   ),
                                 ),
 
-                                /// 🔘 Buttons
+                                /// Buttons
                                 Padding(
                                   padding: const EdgeInsets.all(10),
                                   child: Row(
                                     children: [
-
-                                      /// 🗑 Delete
+                                      /// Delete
                                       Expanded(
                                         child: GestureDetector(
                                           onTap: () async {
                                             setState(() {
                                               favoritePlaces.removeAt(index);
                                             });
-
                                             await saveFavorites();
                                           },
                                           child: Container(
                                             height: 40,
                                             decoration: BoxDecoration(
-                                              color: Colors.grey[200],
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
+                                              color: theme.colorScheme.surfaceVariant,
+                                              borderRadius: BorderRadius.circular(12),
                                             ),
-                                            child: const Center(
-                                              child: Text("Delete"),
+                                            child: Center(
+                                              child: Text(
+                                                "Delete",
+                                                style: theme.textTheme.bodyLarge,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -171,7 +183,7 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
 
                                       const SizedBox(width: 10),
 
-                                      /// 🔵 About
+                                      /// About
                                       Expanded(
                                         child: GestureDetector(
                                           onTap: () {
@@ -188,20 +200,20 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                                           child: Container(
                                             height: 40,
                                             decoration: BoxDecoration(
-                                              gradient: const LinearGradient(
+                                              gradient: LinearGradient(
                                                 colors: [
-                                                  Color(0xFF5B6CFF),
-                                                  Color(0xFF7F8CFF)
+                                                  theme.colorScheme.primary,
+                                                  theme.colorScheme.primary.withOpacity(0.8),
                                                 ],
                                               ),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
+                                              borderRadius: BorderRadius.circular(12),
                                             ),
-                                            child: const Center(
+                                            child: Center(
                                               child: Text(
                                                 "About",
-                                                style: TextStyle(
-                                                    color: Colors.white),
+                                                style: theme.textTheme.bodyLarge?.copyWith(
+                                                  color: theme.colorScheme.onPrimary,
+                                                ),
                                               ),
                                             ),
                                           ),

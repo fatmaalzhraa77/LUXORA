@@ -27,11 +27,14 @@ class AppThemes {
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: Brightness.light,
+    ).copyWith(
+      surface: const Color(0xFFF5F6FA),
+      background: const Color(0xFFF5F6FA),
     ),
-    scaffoldBackgroundColor: Colors.white,
+    scaffoldBackgroundColor: const Color(0xFFF5F6FA),
     cardColor: const Color(0xFFF7F7FA),
     appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFF5F6FA),
       elevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(
