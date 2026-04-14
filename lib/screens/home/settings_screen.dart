@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:luxora/screens/home/favorite_list_screen.dart';
+
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
 import '../auth/login_screen.dart';
 import '../profile/profile_screen.dart';
-import 'languages_screen.dart'; // تأكدي إنك عملتي الملف هنا
+import 'languages_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -56,9 +58,21 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 40),
 
-              _item(Icons.favorite_border, "Favourite List"),
+              /// ❤️ Favourite List
+              _item(
+                Icons.favorite_border,
+                "Favourite List",
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const FavoriteListScreen(),
+                    ),
+                  );
+                },
+              ),
 
-              // 🔹 Language Item مع فتح صفحة اللغات
+              /// 🌍 Language
               _item(
                 Icons.language,
                 "Language",
@@ -72,6 +86,7 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
 
+              /// 👤 Profile
               _item(
                 Icons.person_outline,
                 "Profile",
@@ -85,6 +100,7 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
 
+              /// 🌙 Dark Mode
               ListTile(
                 leading: const Icon(
                   Icons.dark_mode_outlined,
@@ -97,6 +113,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
 
+              /// 🚪 Logout
               _item(
                 Icons.logout,
                 "Log out",
@@ -117,7 +134,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  // 🔹 Reusable Settings Item
   static Widget _item(
     IconData icon,
     String title, {
