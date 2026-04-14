@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:luxora/screens/home/favorite_list_screen.dart';
+import 'package:provider/provider.dart';
 
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
@@ -7,12 +8,19 @@ import '../auth/login_screen.dart';
 import '../profile/profile_screen.dart';
 import 'languages_screen.dart';
 
+import '../../core/theme_provider.dart';
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
+
     return AppBackground(
+      overlayColor: Theme.of(context).brightness == Brightness.dark
+          ? Colors.black.withOpacity(0.6)
+          : Colors.white.withOpacity(0.6),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -108,8 +116,12 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 title: const Text("Appearance"),
                 trailing: Switch(
-                  value: false,
-                  onChanged: (value) {},
+                  value: themeProvider.themeMode == ThemeMode.dark,
+                  onChanged: (value) {
+                    themeProvider.setThemeMode(
+                      value ? ThemeMode.dark : ThemeMode.light,
+                    );
+                  },
                 ),
               ),
 
