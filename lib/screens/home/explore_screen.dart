@@ -15,6 +15,7 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final screenHeight = MediaQuery.of(context).size.height;
 
     final luxorPlaces = [
@@ -80,11 +81,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      sectionHeader("Luxor"),
+                      sectionHeader(context, "Luxor"),
                       const SizedBox(height: 14),
                       placesRow(luxorPlaces, screenHeight),
                       const SizedBox(height: 26),
-                      sectionHeader("Aswan"),
+                      sectionHeader(context, "Aswan"),
                       const SizedBox(height: 14),
                       placesRow(aswanPlaces, screenHeight),
                     ],
@@ -110,6 +111,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Widget placeCard(Place place, double screenHeight) {
     final isFav = favoritePlaces.contains(place);
+    final theme = Theme.of(context);
 
     return InkWell(
       borderRadius: BorderRadius.circular(18),
@@ -125,11 +127,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: theme.colorScheme.shadow.withOpacity(0.08),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -156,17 +158,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 children: [
                   Text(
                     place.title,
-                    style: const TextStyle(
+                    style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
-                      fontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     place.subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -179,21 +179,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 }
 
-Widget sectionHeader(String title) {
+Widget sectionHeader(BuildContext context, String title) {
+  final theme = Theme.of(context);
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       Text(
         title,
-        style: const TextStyle(
-          fontSize: 20,
+        style: theme.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
         ),
       ),
-      const Text(
+      Text(
         "See more",
-        style: TextStyle(
-          color: Color(0xFF5B6CFF),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.primary,
           fontWeight: FontWeight.w500,
         ),
       ),

@@ -43,6 +43,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
@@ -51,10 +52,9 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "Language",
-                  style: TextStyle(
-                    fontSize: 22,
+                  style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
                   ),
@@ -69,7 +69,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.grey),
+                      borderSide: BorderSide(color: theme.colorScheme.outline),
                     ),
                   ),
                 ),
@@ -80,7 +80,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                   child: ListView.separated(
                     itemCount: filteredLanguages.length,
                     separatorBuilder: (context, index) =>
-                        const Divider(height: 1, color: Colors.grey),
+                        Divider(height: 1, color: theme.dividerColor),
                     itemBuilder: (context, index) {
                       String lang = filteredLanguages[index];
                       return ListTile(

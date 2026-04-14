@@ -16,34 +16,32 @@ class _DetailsPageState extends State<DetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final LatLng location =
         LatLng(widget.place.lat, widget.place.lng);
 
     final isFav = favoritePlaces.contains(widget.place); // 🔥 يتحدث كل build
 
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: theme.colorScheme.surface,
 
       appBar: AppBar(
-        backgroundColor: Colors.grey[100],
+        backgroundColor: theme.colorScheme.surface,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        iconTheme: theme.iconTheme,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               widget.place.title,
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 16,
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
               widget.place.subtitle,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -72,9 +70,9 @@ class _DetailsPageState extends State<DetailsPage> {
                       point: location,
                       width: 40,
                       height: 40,
-                      child: const Icon(
+                      child: Icon(
                         Icons.location_on,
-                        color: Colors.red,
+                        color: theme.colorScheme.error,
                         size: 35,
                       ),
                     ),
@@ -89,9 +87,9 @@ class _DetailsPageState extends State<DetailsPage> {
             child: Container(
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(24),
                 ),
               ),
@@ -114,8 +112,7 @@ class _DetailsPageState extends State<DetailsPage> {
 
                   Text(
                     widget.place.title,
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -124,26 +121,27 @@ class _DetailsPageState extends State<DetailsPage> {
 
                   Text(
                     widget.place.subtitle,
-                    style: const TextStyle(color: Colors.grey),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  const Text(
+                  Text(
                     "ABOUT",
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Colors.grey,
+                      color: theme.colorScheme.onSurfaceVariant,
                       letterSpacing: 1,
                     ),
                   ),
 
                   const SizedBox(height: 8),
 
-                  const Text(
+                  Text(
                     "This is a beautiful historical place in Egypt worth visiting...",
-                    style: TextStyle(fontSize: 13, height: 1.5),
+                    style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
                   ),
 
                   const Spacer(),
@@ -166,7 +164,7 @@ class _DetailsPageState extends State<DetailsPage> {
                         width: 160,
                         height: 50,
                         decoration: BoxDecoration(
-                          color: Colors.grey[200],
+                          color: theme.colorScheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Icon(
@@ -174,8 +172,8 @@ class _DetailsPageState extends State<DetailsPage> {
                               ? Icons.favorite
                               : Icons.favorite_border,
                           color: favoritePlaces.contains(widget.place)
-                              ? Colors.red
-                              : Colors.black,
+                              ? theme.colorScheme.error
+                              : theme.colorScheme.onSurface,
                         ),
                       ),
                     ),

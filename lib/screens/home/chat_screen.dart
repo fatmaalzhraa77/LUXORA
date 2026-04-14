@@ -34,6 +34,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget buildMessage(Map msg) {
     bool isMe = msg["isMe"];
+    final theme = Theme.of(context);
 
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
@@ -41,13 +42,17 @@ class _ChatScreenState extends State<ChatScreen> {
         margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isMe ? Colors.blue : Colors.grey[300],
+          color: isMe
+              ? theme.colorScheme.primary
+              : theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(15),
         ),
         child: Text(
           msg["text"],
           style: TextStyle(
-            color: isMe ? Colors.white : Colors.black,
+            color: isMe
+                ? theme.colorScheme.onPrimary
+                : theme.colorScheme.onSurface,
           ),
         ),
       ),
@@ -85,13 +90,14 @@ class _ChatScreenState extends State<ChatScreen> {
         });
       },
       builder: (context, value, child) {
+        final theme = Theme.of(context);
         return Opacity(
           opacity: value,
           child: Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
-              color: Colors.grey,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.onSurfaceVariant,
               shape: BoxShape.circle,
             ),
           ),
@@ -102,6 +108,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return AppBackground(
       child: SafeArea(
         child: Column(
@@ -126,12 +133,12 @@ class _ChatScreenState extends State<ChatScreen> {
                     alignment: Alignment.centerLeft,
                     child: GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Text(
+                      child: Text(
                         "<",
-                        style: TextStyle(
+                        style: theme.textTheme.headlineSmall?.copyWith(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
-                          color: Colors.blue,
+                          color: theme.colorScheme.primary,
                         ),
                       ),
                     ),
@@ -163,21 +170,21 @@ class _ChatScreenState extends State<ChatScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               margin: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.colorScheme.surface,
                 borderRadius: BorderRadius.circular(25),
               ),
               child: Row(
                 children: [
 
                   IconButton(
-                    icon: const Icon(Icons.add, color: Colors.grey),
+                    icon: const Icon(Icons.add),
                     onPressed: () {},
                   ),
 
                   Expanded(
                     child: TextField(
                       controller: _controller,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: "Type message...",
                         border: InputBorder.none,
                       ),
@@ -186,12 +193,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
                   GestureDetector(
                     onTap: sendMessage,
-                    child: const CircleAvatar(
+                    child: CircleAvatar(
                       radius: 18,
-                      backgroundColor: Colors.blue,
+                      backgroundColor: theme.colorScheme.primary,
                       child: Icon(
                         Icons.send,
-                        color: Colors.white,
+                        color: theme.colorScheme.onPrimary,
                         size: 18,
                       ),
                     ),
