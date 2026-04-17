@@ -1,0 +1,38 @@
+/vendor/
+/node_modules/
+
+# Laravel specific
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+
+# Storage (keep structure but not files)
+/storage/*.key
+/storage/app/public/*
+!/storage/app/public/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/framework/cache/*
+!/storage/framework/cache/.gitkeep
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitkeep
+/storage/framework/views/*
+!/storage/framework/views/.gitkeep
+
+# Build output
+/public/hot
+/public/storage
+/public/build
+
+# IDE
+.idea/
+.vscode/
+*.suo
+.DS_Store
+Thumbs.db
