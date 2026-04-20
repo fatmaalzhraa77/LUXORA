@@ -4,6 +4,7 @@ import '../../core/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_background.dart';
 import 'signup_screen.dart';
+import '../../core/agent_debug_log.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -44,6 +45,15 @@ class _LoginScreenState extends State<LoginScreen> {
         MaterialPageRoute(builder: (context) => const MainScreen()),
       );
     } catch (e) {
+      // #region agent log
+      AgentDebugLog.log(
+        runId: 'pre-fix',
+        hypothesisId: 'J',
+        location: 'login_screen.dart:_login:catch',
+        message: 'Login threw exception',
+        data: <String, Object?>{'error': e.toString()},
+      );
+      // #endregion
       _showMessage(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) {

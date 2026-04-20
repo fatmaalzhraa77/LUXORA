@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'favorites.dart';
+import '../../core/agent_debug_log.dart';
 
 class DetailsPage extends StatefulWidget {
   final dynamic place;
@@ -13,18 +15,59 @@ class DetailsPage extends StatefulWidget {
 }
 
 class _DetailsPageState extends State<DetailsPage> {
+  @override
+  void initState() {
+    super.initState();
+
+    // #region agent log
+    AgentDebugLog.log(
+      runId: 'pre-fix',
+      hypothesisId: 'C',
+      location: 'details_screen.dart:initState',
+      message: 'DetailsPage initState',
+      data: <String, Object?>{
+        'lat': (widget.place as dynamic).lat,
+        'lng': (widget.place as dynamic).lng,
+      },
+    );
+    // #endregion
+
+    _probeOsmTile();
+  }
+
+  Future<void> _probeOsmTile() async {
+    try {
+      final uri = Uri.parse('https://tile.openstreetmap.org/0/0/0.png');
+      final res = await http.get(uri).timeout(const Duration(seconds: 5));
+      // #region agent log
+      AgentDebugLog.log(
+        runId: 'pre-fix',
+        hypothesisId: 'C',
+        location: 'details_screen.dart:_probeOsmTile:result',
+        message: 'OSM tile probe completed',
+        data: <String, Object?>{'statusCode': res.statusCode},
+      );
+      // #endregion
+    } catch (e) {
+      // #region agent log
+      AgentDebugLog.log(
+        runId: 'pre-fix',
+        hypothesisId: 'C',
+        location: 'details_screen.dart:_probeOsmTile:error',
+        message: 'OSM tile probe failed',
+        data: <String, Object?>{'error': e.toString()},
+      );
+      // #endregion
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final LatLng location =
-        LatLng(widget.place.lat, widget.place.lng);
-
-    final isFav = favoritePlaces.contains(widget.place); // 🔥 يتحدث كل build
+    final LatLng location = LatLng(widget.place.lat, widget.place.lng);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
-
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
@@ -47,10 +90,8 @@ class _DetailsPageState extends State<DetailsPage> {
           ],
         ),
       ),
-
       body: Column(
         children: [
-
           /// 🗺️ Map
           SizedBox(
             height: 180,
@@ -61,8 +102,9 @@ class _DetailsPageState extends State<DetailsPage> {
               ),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                  urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                  // 🔥 FIXED: Added userAgentPackageName to follow OSM policy
+                  userAgentPackageName: 'com.yourdomain.luxora', 
                 ),
                 MarkerLayer(
                   markers: [
@@ -96,16 +138,27 @@ class _DetailsPageState extends State<DetailsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   /// 🖼 Image
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(
-                      widget.place.image,
-                      height: 180,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                    child: widget.place.isAssetImage
+                        ? Image.asset(
+                            widget.place.image,
+                            height: 180,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          )
+                        : Image.network(
+                            widget.place.image,
+                            height: 180,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              height: 180,
+                              color: Colors.grey.shade200,
+                              child: const Icon(Icons.broken_image_outlined),
+                            ),
+                          ),
                   ),
 
                   const SizedBox(height: 12),
@@ -140,13 +193,13 @@ class _DetailsPageState extends State<DetailsPage> {
                   const SizedBox(height: 8),
 
                   Text(
-                    "This is a beautiful historical place in Egypt worth visiting...",
+                    widget.place.about,
                     style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
                   ),
 
                   const Spacer(),
 
-                  /// ❤️ Favorite Button (🔥 FIXED)
+                  /// ❤️ Favorite Button
                   Center(
                     child: GestureDetector(
                       onTap: () async {
@@ -158,7 +211,7 @@ class _DetailsPageState extends State<DetailsPage> {
                           }
                         });
 
-                        await saveFavorites(); // 🔥 مهم جداً
+                        await saveFavorites();
                       },
                       child: Container(
                         width: 160,

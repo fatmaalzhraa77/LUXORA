@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustHosts(at: ['*']);
         
         $middleware->api(prepend: [
+            \App\Http\Middleware\ForceJsonResponse::class,
             \Illuminate\Http\Middleware\HandleCors::class,
         ]);
         

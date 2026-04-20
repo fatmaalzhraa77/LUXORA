@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/auth_storage.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../services/api_service.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -14,52 +14,80 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final ApiService _apiService = ApiService();
 
   List<Map<String, dynamic>> messages = [];
   bool isTyping = false;
+  bool _isLoadingHistory = false;
 
-  /// ✅ تحميل الرسائل
-  Future<void> loadMessages() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String? data = prefs.getString('chat_messages');
-
-    if (data != null && data.isNotEmpty) {
-      final List decoded = jsonDecode(data);
-
-      final loaded = decoded.map((e) => {
-            "text": e["text"],
-            "isMe": e["isMe"],
-          }).toList();
-
-      if (mounted) {
-        setState(() {
-          messages = List<Map<String, dynamic>>.from(loaded);
-        });
+  Future<void> _loadMessages() async {
+    setState(() => _isLoadingHistory = true);
+    try {
+      final token = await AuthStorage.getToken();
+      if (token == null || token.isEmpty) {
+        if (!mounted) return;
+        setState(() => _isLoadingHistory = false);
+        print('Chat history load skipped: token not available yet.');
+        return;
       }
 
-      _scrollToBottom();
-    }
-  }
+      final response = await _apiService.getChatHistory();
+      if (!mounted) {
+        return;
+      }
 
-  /// ✅ حفظ الرسائل
-  Future<void> saveMessages() async {
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(messages);
-    await prefs.setString('chat_messages', encoded);
+      if (!response.isSuccess) {
+        setState(() => _isLoadingHistory = false);
+        print(
+          'Chat history failed: status=${response.statusCode}, message=${response.message}',
+        );
+        if ((response.message ?? '').isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(response.message!)),
+          );
+        }
+        return;
+      }
+
+      final loaded = (response.data ?? [])
+          .map(
+            (item) => {
+              'text': item.message,
+              'isMe': !item.isBot,
+            },
+          )
+          .toList();
+      setState(() {
+        messages = loaded;
+        _isLoadingHistory = false;
+      });
+      _scrollToBottom();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoadingHistory = false);
+      print('Chat history exception: $e');
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    loadMessages();
+    _loadMessages();
   }
 
-  /// ✅ إرسال رسالة
-  void sendMessage() async {
+  @override
+  void dispose() {
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> sendMessage() async {
     if (_controller.text.trim().isEmpty) return;
+    final messageText = _controller.text.trim();
 
     final userMsg = {
-      "text": _controller.text,
+      "text": messageText,
       "isMe": true
     };
 
@@ -69,23 +97,50 @@ class _ChatScreenState extends State<ChatScreen> {
     });
 
     _controller.clear();
-    await saveMessages();
     _scrollToBottom();
+    try {
+      final token = await AuthStorage.getToken();
+      if (token == null || token.isEmpty) {
+        if (!mounted) return;
+        setState(() => isTyping = false);
+        print('Chat send skipped: token not available yet.');
+        return;
+      }
 
-    await Future.delayed(const Duration(seconds: 1));
+      final response = await _apiService.sendMessage(messageText);
+      if (!mounted) {
+        return;
+      }
 
-    final botMsg = {
-      "text": "Bot reply 👀",
-      "isMe": false
-    };
+      if (!response.isSuccess || response.data == null) {
+        setState(() => isTyping = false);
+        print(
+          'Chat send failed: status=${response.statusCode}, message=${response.message}',
+        );
+        if ((response.message ?? '').isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(response.message!)),
+          );
+        }
+        return;
+      }
 
-    setState(() {
-      isTyping = false;
-      messages.add(botMsg);
-    });
-
-    await saveMessages();
-    _scrollToBottom();
+      final botMessage = response.data!['bot_message'];
+      setState(() {
+        isTyping = false;
+        if (botMessage != null) {
+          messages.add({
+            'text': botMessage.message,
+            'isMe': false,
+          });
+        }
+      });
+      _scrollToBottom();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isTyping = false);
+      print('Chat send exception: $e');
+    }
   }
 
   /// ✅ Scroll لآخر رسالة
@@ -234,17 +289,21 @@ class _ChatScreenState extends State<ChatScreen> {
 
             /// 💬 MESSAGES
             Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                itemCount: messages.length + (isTyping ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index < messages.length) {
-                    return buildMessage(messages[index]);
-                  } else {
-                    return typingIndicator();
-                  }
-                },
-              ),
+              child: _isLoadingHistory
+                  ? const Center(
+                      child: CircularProgressIndicator(color: AppColors.primary),
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      itemCount: messages.length + (isTyping ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index < messages.length) {
+                          return buildMessage(messages[index]);
+                        } else {
+                          return typingIndicator();
+                        }
+                      },
+                    ),
             ),
 
             /// ✏️ INPUT

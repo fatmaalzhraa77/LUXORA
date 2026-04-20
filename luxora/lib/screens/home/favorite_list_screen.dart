@@ -4,6 +4,7 @@ import '../../core/app_colors.dart'; // 👈 مهم
 import '../home/explore_screen.dart';
 import '../home/details_screen.dart';
 import 'favorites.dart';
+import '../../core/agent_debug_log.dart';
 
 class FavoriteListScreen extends StatefulWidget {
   const FavoriteListScreen({super.key});
@@ -13,6 +14,20 @@ class FavoriteListScreen extends StatefulWidget {
 }
 
 class _FavoriteListScreenState extends State<FavoriteListScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // #region agent log
+    AgentDebugLog.log(
+      runId: 'pre-fix',
+      hypothesisId: 'F',
+      location: 'favorite_list_screen.dart:initState',
+      message: 'FavoriteListScreen initState',
+      data: <String, Object?>{'count': favoritePlaces.length},
+    );
+    // #endregion
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -122,12 +137,24 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                                   borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(18),
                                   ),
-                                  child: Image.asset(
-                                    place.image,
-                                    height: 160,
-                                    width: double.infinity,
-                                    fit: BoxFit.cover,
-                                  ),
+                                  child: place.isAssetImage
+                                      ? Image.asset(
+                                          place.image,
+                                          height: 160,
+                                          width: double.infinity,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : Image.network(
+                                          place.image,
+                                          height: 160,
+                                          width: double.infinity,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) => Container(
+                                            height: 160,
+                                            color: Colors.grey.shade300,
+                                            child: const Icon(Icons.broken_image_outlined),
+                                          ),
+                                        ),
                                 ),
 
                                 /// Text

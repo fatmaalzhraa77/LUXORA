@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/api_config.dart';
 import '../core/auth_storage.dart';
+import '../core/agent_debug_log.dart';
 
 class AuthService {
   const AuthService();
@@ -18,7 +19,10 @@ class AuthService {
     try {
       response = await http.post(
         uri,
-        headers: const {'Content-Type': 'application/json'},
+        headers: const {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         body: jsonEncode({
           'email': email,
           'password': password,
@@ -45,7 +49,10 @@ class AuthService {
     try {
       response = await http.post(
         uri,
-        headers: const {'Content-Type': 'application/json'},
+        headers: const {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         body: jsonEncode({
           'name': name,
           'email': email,
@@ -86,6 +93,20 @@ class AuthService {
 
   Future<void> _persistTokenFromResponse(http.Response response) async {
     final Map<String, dynamic> data = _decodeJsonObject(response.body);
+
+    // #region agent log
+    AgentDebugLog.log(
+      runId: 'pre-fix',
+      hypothesisId: 'J',
+      location: 'auth_service.dart:_persistTokenFromResponse',
+      message: 'Auth response received',
+      data: <String, Object?>{
+        'statusCode': response.statusCode,
+        'hasAccessToken': data['access_token'] != null && data['access_token'].toString().isNotEmpty,
+        'message': data['message']?.toString(),
+      },
+    );
+    // #endregion
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception(_extractErrorMessage(data, response.statusCode));

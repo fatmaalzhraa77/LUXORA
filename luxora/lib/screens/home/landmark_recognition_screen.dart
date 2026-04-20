@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../services/api_service.dart';
 import '../../widgets/app_background.dart';
 
 class LandmarkRecognitionScreen extends StatefulWidget {
@@ -15,6 +15,7 @@ class LandmarkRecognitionScreen extends StatefulWidget {
 }
 
 class _LandmarkRecognitionScreenState extends State<LandmarkRecognitionScreen> {
+  final ApiService _apiService = ApiService();
   bool _isLoading = true;
   String? _error;
   String? _topLandmark;
@@ -33,36 +34,32 @@ class _LandmarkRecognitionScreenState extends State<LandmarkRecognitionScreen> {
     });
 
     try {
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      final response = await _apiService.scanLandmark(widget.imageFile);
+      if (!mounted) {
+        return;
+      }
 
-      // Temporary mock output until model/API integration is wired.
-      const allCandidates = [
-        'Hatshepsut Temple',
-        'Karnak Temple',
-        'Luxor Temple',
-        'Valley of the Kings',
-        'Colossi of Memnon',
-        'Medinet Habu',
+      if (!response.isSuccess || response.data == null) {
+        setState(() {
+          _error = response.message ?? 'Failed to analyze this image. Please try again.';
+        });
+        return;
+      }
+
+      final data = response.data!;
+      final landmarkName = data['landmark_name']?.toString() ?? 'Unknown Landmark';
+      final confidenceRaw = data['confidence'];
+      final confidence = confidenceRaw is num
+          ? confidenceRaw.toDouble()
+          : double.tryParse(confidenceRaw?.toString() ?? '') ?? 0.0;
+
+      final candidates = <_LandmarkScore>[
+        _LandmarkScore(name: landmarkName, confidence: confidence.clamp(0.0, 1.0)),
       ];
-      final seed = widget.imageFile.path.hashCode;
-      final random = Random(seed);
-      final shuffled = [...allCandidates]..shuffle(random);
-      final weights = List<double>.generate(
-        4,
-        (_) => 0.18 + random.nextDouble() * 0.4,
-      );
-      final total = weights.fold<double>(0, (sum, w) => sum + w);
-      final normalized = weights.map((w) => w / total).toList()
-        ..sort((a, b) => b.compareTo(a));
-
-      final results = List<_LandmarkScore>.generate(
-        4,
-        (i) => _LandmarkScore(name: shuffled[i], confidence: normalized[i]),
-      )..sort((a, b) => b.confidence.compareTo(a.confidence));
 
       setState(() {
-        _predictions = results;
-        _topLandmark = results.first.name;
+        _predictions = candidates;
+        _topLandmark = landmarkName;
       });
     } catch (_) {
       setState(

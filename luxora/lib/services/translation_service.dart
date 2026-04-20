@@ -25,6 +25,7 @@ class TranslationService {
     final request = http.MultipartRequest('POST', uri)
       ..headers['Authorization'] = 'Bearer $token'
       ..headers['Accept'] = 'application/json'
+      ..headers['X-Requested-With'] = 'XMLHttpRequest'
       ..fields['translated_text'] = translatedText;
 
     if (originalText != null && originalText.trim().isNotEmpty) {

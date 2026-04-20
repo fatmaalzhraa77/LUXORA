@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_colors.dart';
+import 'core/session_navigation.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/home/favorites.dart'; // ✅ مهم
 import 'core/theme_provider.dart'; // Import ThemeProvider from the separate file
+import 'screens/home/gallery_store.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await loadFavorites(); // 🔥 تحميل الفافوريت
+  await GalleryStore.init();
 
   runApp(
     ChangeNotifierProvider(
@@ -150,6 +153,7 @@ class MyApp extends StatelessWidget {
       builder: (context, themeProvider, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          navigatorKey: SessionNavigation.navigatorKey,
           theme: AppThemes.light,
           darkTheme: AppThemes.dark,
           themeMode: themeProvider.themeMode,
