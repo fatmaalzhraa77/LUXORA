@@ -1,0 +1,10 @@
+# Ignore Cursor settings in any subfolder
+**/.cursor/
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db
+
+# Ignore environment files (CRITICAL for security)
+.env
+**/ .env

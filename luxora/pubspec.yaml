@@ -1,0 +1,53 @@
+name: luxora
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 🔹 Networking
+  http: ^1.2.2
+  dio: ^5.9.0
+
+  # 🔹 State Management
+  provider: ^6.1.2
+
+  # 🔹 Storage
+  flutter_secure_storage: ^10.0.0
+  shared_preferences: ^2.2.2
+
+  # 🔹 Files & Paths
+  path: ^1.9.1
+  path_provider: ^2.1.5
+
+  # 🔹 Image & Camera
+  image_picker: ^1.0.4
+  image: ^4.1.7
+
+  # 🔹 Maps
+  flutter_map: ^8.3.0
+  latlong2: ^0.9.1
+
+  # 🔥 AI (TFLite) ✅ الحل هنا
+  tflite_flutter: ^0.12.1
+
+  # Icons
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/model/luxora_model (1).tflite
