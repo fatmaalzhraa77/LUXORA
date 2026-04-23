@@ -12,6 +12,7 @@ class ChatMessage extends Model
     protected $fillable = [
         'user_id',
         'message',
+        'image_url',
         'is_bot',
         'timestamp',
     ];

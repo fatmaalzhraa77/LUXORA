@@ -195,7 +195,7 @@ class _FavoriteListScreenState extends State<FavoriteListScreen> {
                                           child: Container(
                                             height: 40,
                                             decoration: BoxDecoration(
-                                              color: theme.colorScheme.surfaceVariant,
+                                              color: theme.colorScheme.surfaceContainerHighest,
                                               borderRadius: BorderRadius.circular(12),
                                             ),
                                             child: Center(

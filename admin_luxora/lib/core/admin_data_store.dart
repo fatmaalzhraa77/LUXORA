@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+
+import '../services/admin_api_service.dart';
 
 class AdminUser {
   AdminUser({
@@ -35,9 +38,9 @@ class Landmark {
 }
 
 class AdminDataStore extends ChangeNotifier {
-  AdminDataStore() {
-    _seed();
-  }
+  AdminDataStore({AdminApiService? api}) : _api = api ?? const AdminApiService();
+
+  final AdminApiService _api;
 
   final List<AdminUser> _users = [];
   final List<Landmark> _landmarks = [];
@@ -47,6 +50,14 @@ class AdminDataStore extends ChangeNotifier {
 
   int get userCount => _users.length;
   int get landmarkCount => _landmarks.length;
+
+  bool _loadingUsers = false;
+  bool _loadingLandmarks = false;
+  String? _lastError;
+
+  bool get loadingUsers => _loadingUsers;
+  bool get loadingLandmarks => _loadingLandmarks;
+  String? get lastError => _lastError;
 
   List<AdminUser> get recentUsers {
     final sorted = [..._users]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -65,19 +76,53 @@ class AdminDataStore extends ChangeNotifier {
         .toList();
   }
 
-  void addUser({
-    required String name,
-    required String email,
-  }) {
-    _users.add(
-      AdminUser(
-        id: 'u_${DateTime.now().microsecondsSinceEpoch}',
-        name: name,
-        email: email,
-        createdAt: DateTime.now(),
-      ),
-    );
+  Future<void> refreshAll() async {
+    _lastError = null;
     notifyListeners();
+    await Future.wait([
+      fetchUsers(),
+      fetchLandmarks(),
+    ]);
+  }
+
+  Future<void> fetchUsers() async {
+    if (_loadingUsers) return;
+    _loadingUsers = true;
+    _lastError = null;
+    notifyListeners();
+
+    try {
+      final raw = await _api.getUsers();
+      final parsed = raw.map(_userFromJson).toList();
+      _users
+        ..clear()
+        ..addAll(parsed);
+    } catch (e) {
+      _lastError = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _loadingUsers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchLandmarks() async {
+    if (_loadingLandmarks) return;
+    _loadingLandmarks = true;
+    _lastError = null;
+    notifyListeners();
+
+    try {
+      final raw = await _api.getLandmarks();
+      final parsed = raw.map(_landmarkFromJson).toList();
+      _landmarks
+        ..clear()
+        ..addAll(parsed);
+    } catch (e) {
+      _lastError = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _loadingLandmarks = false;
+      notifyListeners();
+    }
   }
 
   void updateUser(AdminUser user, {String? name, String? email}) {
@@ -86,106 +131,141 @@ class AdminDataStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  void deleteUser(AdminUser user) {
-    _users.remove(user);
+  Future<void> deleteUser(AdminUser user) async {
+    _lastError = null;
     notifyListeners();
+    try {
+      await _api.deleteUser(user.id);
+      _users.removeWhere((u) => u.id == user.id);
+    } catch (e) {
+      _lastError = e.toString().replaceFirst('Exception: ', '');
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
   }
 
-  void setUserBlocked(AdminUser user, bool blocked) {
-    user.blocked = blocked;
+  Future<void> setUserBlocked(AdminUser user, bool blocked) async {
+    _lastError = null;
     notifyListeners();
+    try {
+      if (blocked) {
+        await _api.blockUser(user.id);
+      } else {
+        await _api.unblockUser(user.id);
+      }
+      user.blocked = blocked;
+    } catch (e) {
+      _lastError = e.toString().replaceFirst('Exception: ', '');
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
   }
 
-  void addLandmark({
+  Future<void> addLandmark({
     required String name,
     required String description,
     required double lat,
     required double lng,
-    required String photoUrl,
-  }) {
-    _landmarks.add(
-      Landmark(
-        id: 'l_${DateTime.now().microsecondsSinceEpoch}',
+    String? photoUrl,
+    File? imageFile,
+  }) async {
+    _lastError = null;
+    notifyListeners();
+    try {
+      final created = await _api.createLandmark(
         name: name,
         description: description,
-        lat: lat,
-        lng: lng,
-        photoUrl: photoUrl,
-      ),
-    );
-    notifyListeners();
+        latitude: lat,
+        longitude: lng,
+        imageUrl: photoUrl,
+        imageFile: imageFile,
+      );
+      _landmarks.insert(0, _landmarkFromJson(created));
+    } catch (e) {
+      _lastError = e.toString().replaceFirst('Exception: ', '');
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
   }
 
-  void updateLandmark(
+  Future<void> updateLandmark(
     Landmark lm, {
     String? name,
     String? description,
     double? lat,
     double? lng,
     String? photoUrl,
+    File? imageFile,
   }) {
-    if (name != null) lm.name = name;
-    if (description != null) lm.description = description;
-    if (lat != null) lm.lat = lat;
-    if (lng != null) lm.lng = lng;
-    if (photoUrl != null) lm.photoUrl = photoUrl;
+    _lastError = null;
     notifyListeners();
+    return _api
+        .updateLandmark(
+          lm.id,
+          name: name,
+          description: description,
+          latitude: lat,
+          longitude: lng,
+          imageUrl: photoUrl,
+          imageFile: imageFile,
+        )
+        .then((updated) {
+          final fresh = _landmarkFromJson(updated);
+          lm.name = fresh.name;
+          lm.description = fresh.description;
+          lm.lat = fresh.lat;
+          lm.lng = fresh.lng;
+          lm.photoUrl = fresh.photoUrl;
+        })
+        .catchError((e) {
+          _lastError = e.toString().replaceFirst('Exception: ', '');
+          throw e;
+        })
+        .whenComplete(notifyListeners);
   }
 
-  void deleteLandmark(Landmark lm) {
-    _landmarks.remove(lm);
+  Future<void> deleteLandmark(Landmark lm) async {
+    _lastError = null;
     notifyListeners();
+    try {
+      await _api.deleteLandmark(lm.id);
+      _landmarks.removeWhere((x) => x.id == lm.id);
+    } catch (e) {
+      _lastError = e.toString().replaceFirst('Exception: ', '');
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
   }
 
-  void _seed() {
-    final now = DateTime.now();
-    _users.addAll([
-      AdminUser(
-        id: 'u1',
-        name: 'Sara Ahmed',
-        email: 'sara@example.com',
-        createdAt: now.subtract(const Duration(days: 2)),
-      ),
-      AdminUser(
-        id: 'u2',
-        name: 'Omar Hassan',
-        email: 'omar@example.com',
-        blocked: true,
-        createdAt: now.subtract(const Duration(days: 5)),
-      ),
-      AdminUser(
-        id: 'u3',
-        name: 'Nour Ali',
-        email: 'nour@example.com',
-        createdAt: now.subtract(const Duration(hours: 6)),
-      ),
-    ]);
+  AdminUser _userFromJson(Map<String, dynamic> json) {
+    final id = json['id']?.toString() ?? '';
+    final role = json['role']?.toString() ?? 'user';
+    final createdAtRaw = json['created_at']?.toString();
+    final createdAt = DateTime.tryParse(createdAtRaw ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+    return AdminUser(
+      id: id,
+      name: json['name']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      blocked: role == 'blocked',
+      createdAt: createdAt,
+    );
+  }
 
-    _landmarks.addAll([
-      Landmark(
-        id: 'l1',
-        name: 'Luxor Temple',
-        description: 'Ancient Egyptian temple complex on the east bank of the Nile.',
-        lat: 25.6996,
-        lng: 32.6396,
-        photoUrl: 'https://images.unsplash.com/photo-1568322445389-f64ac2515020?w=800',
-      ),
-      Landmark(
-        id: 'l2',
-        name: 'Temple of Hatshepsut',
-        description: 'Mortuary temple at Deir el-Bahari, dedicated to Amun and the queen.',
-        lat: 25.7382,
-        lng: 32.6066,
-        photoUrl: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800',
-      ),
-      Landmark(
-        id: 'l3',
-        name: 'Philae Temple',
-        description: 'Island temple complex near Aswan, relocated during the Aswan Dam project.',
-        lat: 24.0253,
-        lng: 32.8840,
-        photoUrl: 'https://images.unsplash.com/photo-1539650116574-75c0c6d73a6e?w=800',
-      ),
-    ]);
+  Landmark _landmarkFromJson(Map<String, dynamic> json) {
+    final id = json['id']?.toString() ?? '';
+    final lat = double.tryParse(json['latitude']?.toString() ?? '') ?? 0.0;
+    final lng = double.tryParse(json['longitude']?.toString() ?? '') ?? 0.0;
+    return Landmark(
+      id: id,
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      lat: lat,
+      lng: lng,
+      photoUrl: json['image_url']?.toString() ?? '',
+    );
   }
 }

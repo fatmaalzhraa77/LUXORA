@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/admin_data_store.dart';
@@ -71,10 +72,10 @@ class AppThemes {
       ),
     ),
     textTheme: const TextTheme(
-      bodyLarge: TextStyle(color: Color(0xFF141518)),
-      bodyMedium: TextStyle(color: Color(0xFF39394D)),
-      bodySmall: TextStyle(color: Color(0xFF717187)),
-      titleLarge: TextStyle(color: Color(0xFF141518), fontWeight: FontWeight.bold),
+      bodyLarge: TextStyle(color: Color(0xFF141518), fontFamilyFallback: ['Arial', 'sans-serif']),
+      bodyMedium: TextStyle(color: Color(0xFF39394D), fontFamilyFallback: ['Arial', 'sans-serif']),
+      bodySmall: TextStyle(color: Color(0xFF717187), fontFamilyFallback: ['Arial', 'sans-serif']),
+      titleLarge: TextStyle(color: Color(0xFF141518), fontWeight: FontWeight.bold, fontFamilyFallback: ['Arial', 'sans-serif']),
     ),
     iconTheme: const IconThemeData(
       color: Color(0xFF141518),
@@ -138,10 +139,10 @@ class AppThemes {
       ),
     ),
     textTheme: const TextTheme(
-      bodyLarge: TextStyle(color: Colors.white),
-      bodyMedium: TextStyle(color: Color(0xFFDBDBE4)),
-      bodySmall: TextStyle(color: Color(0xFFB0B3B8)),
-      titleLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      bodyLarge: TextStyle(color: Colors.white, fontFamilyFallback: ['Arial', 'sans-serif']),
+      bodyMedium: TextStyle(color: Color(0xFFDBDBE4), fontFamilyFallback: ['Arial', 'sans-serif']),
+      bodySmall: TextStyle(color: Color(0xFFB0B3B8), fontFamilyFallback: ['Arial', 'sans-serif']),
+      titleLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamilyFallback: ['Arial', 'sans-serif']),
     ),
     iconTheme: const IconThemeData(
       color: Colors.white,
@@ -162,6 +163,16 @@ class MyApp extends StatelessWidget {
           theme: AppThemes.light,
           darkTheme: AppThemes.dark,
           themeMode: themeProvider.themeMode,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale('en'), // English
+            Locale('ar'), // Arabic
+          ],
+          locale: const Locale('en'), // Reverted to English
           home: const SplashScreen(),
         );
       },

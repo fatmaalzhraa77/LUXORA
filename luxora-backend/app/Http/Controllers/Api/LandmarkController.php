@@ -16,10 +16,12 @@ class LandmarkController extends Controller
     public function show($id)
     {
         $landmark = Landmark::findOrFail($id);
-        
+
         $isFavorited = false;
         if (auth('sanctum')->check()) {
-            $isFavorited = auth('sanctum')->user()->favoriteLandmarks()->where('landmark_id', $id)->exists();
+            /** @var \App\Models\User $user */
+            $user = auth('sanctum')->user();
+            $isFavorited = $user->favoriteLandmarks()->where('landmark_id', $id)->exists();
         }
 
         $landmark->is_favorited = $isFavorited;
@@ -35,9 +37,18 @@ class LandmarkController extends Controller
             'location' => 'nullable|string|max:255',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
-            'image_url' => 'nullable|url',
+            'image_url' => 'nullable|string', // Changed from url to string
+            'image' => 'nullable|image|max:10240', // 10MB max
         ]);
-        $landmark = Landmark::create($request->only(['name', 'description', 'location', 'latitude', 'longitude', 'image_url']));
+
+        $data = $request->only(['name', 'description', 'location', 'latitude', 'longitude', 'image_url']);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('landmarks', 'public');
+            $data['image_url'] = '/storage/' . $path;
+        }
+
+        $landmark = Landmark::create($data);
         return response()->json($landmark, 201);
     }
 
@@ -50,10 +61,25 @@ class LandmarkController extends Controller
             'location' => 'nullable|string|max:255',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
-            'image_url' => 'nullable|url',
+            'image_url' => 'nullable|string',
+            'image' => 'nullable|image|max:10240', // 10MB max
         ]);
-        $landmark->update($request->only(['name', 'description', 'location', 'latitude', 'longitude', 'image_url']));
-        return response()->json($landmark);
+
+        $data = $request->only(['name', 'description', 'location', 'latitude', 'longitude', 'image_url']);
+
+        if ($request->hasFile('image')) {
+            // Delete old image if it was a local file (check raw attribute to bypass getter)
+            $oldImageUrl = $landmark->getRawOriginal('image_url');
+            if ($oldImageUrl && str_starts_with($oldImageUrl, '/storage/')) {
+                $oldPath = str_replace('/storage/', '', $oldImageUrl);
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($oldPath);
+            }
+            $path = $request->file('image')->store('landmarks', 'public');
+            $data['image_url'] = '/storage/' . $path;
+        }
+
+        $landmark->update($data);
+        return response()->json($landmark->fresh());
     }
 
     public function destroy($id)

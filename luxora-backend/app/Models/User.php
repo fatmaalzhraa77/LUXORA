@@ -6,7 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMediaUrl;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -82,17 +82,7 @@ class User extends Authenticatable
             return null;
         }
 
-        $path = '/storage/'.$this->avatar;
-
-        if (! app()->runningInConsole() && request()) {
-            try {
-                return rtrim(request()->root(), '/').$path;
-            } catch (\Throwable) {
-                // e.g. missing host in tests
-            }
-        }
-
-        return Storage::disk('public')->url($this->avatar);
+        return PublicMediaUrl::absolute($this->avatar);
     }
 
     public function favoriteLandmarks()

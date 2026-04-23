@@ -91,6 +91,64 @@ class AuthService {
     }
   }
 
+  Future<void> forgotPassword(String email) async {
+    final uri = Uri.parse('${ApiConfig.apiBaseUrl}/forgot-password');
+    late final http.Response response;
+    try {
+      response = await http.post(
+        uri,
+        headers: const {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({'email': email}),
+      );
+    } on http.ClientException catch (_) {
+      throw Exception(_networkErrorMessage());
+    } on SocketException catch (_) {
+      throw Exception(_networkErrorMessage());
+    }
+
+    final Map<String, dynamic> data = _decodeJsonObject(response.body);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(_extractErrorMessage(data, response.statusCode));
+    }
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final uri = Uri.parse('${ApiConfig.apiBaseUrl}/reset-password');
+    late final http.Response response;
+    try {
+      response = await http.post(
+        uri,
+        headers: const {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({
+          'email': email,
+          'code': code,
+          'password': password,
+          'password_confirmation': passwordConfirmation,
+        }),
+      );
+    } on http.ClientException catch (_) {
+      throw Exception(_networkErrorMessage());
+    } on SocketException catch (_) {
+      throw Exception(_networkErrorMessage());
+    }
+
+    final Map<String, dynamic> data = _decodeJsonObject(response.body);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(_extractErrorMessage(data, response.statusCode));
+    }
+  }
+
   Future<void> _persistTokenFromResponse(http.Response response) async {
     final Map<String, dynamic> data = _decodeJsonObject(response.body);
 

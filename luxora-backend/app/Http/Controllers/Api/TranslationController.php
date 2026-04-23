@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Translation;
+use App\Support\PublicMediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,7 +27,7 @@ class TranslationController extends Controller
         $path = $request->file('image')->store('translations', 'public');
 
         $translation = $request->user()->translations()->create([
-            'image_url' => asset('storage/' . $path),
+            'image_url' => PublicMediaUrl::absolute($path),
             'translated_text' => $request->input('translated_text'),
             'original_text' => $request->input('original_text'),
             'confidence_score' => $request->input('confidence_score'),

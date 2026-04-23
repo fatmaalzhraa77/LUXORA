@@ -48,7 +48,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       id: item.id,
       title: item.name,
       subtitle: item.location ?? 'Unknown location',
-      image: hasRemote ? resolved! : 'assets/images/logo_trans.png',
+      image: hasRemote ? resolved : 'assets/images/logo_trans.png',
       lat: item.latitude ?? 24.0889,
       lng: item.longitude ?? 32.8998,
       about: item.description ?? 'No description available.',

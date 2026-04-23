@@ -16,6 +16,15 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
   final TextEditingController _search = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<AdminDataStore>().fetchUsers();
+    });
+  }
+
+  @override
   void dispose() {
     _search.dispose();
     super.dispose();
@@ -34,7 +43,14 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
       ),
     );
     if (ok == true && context.mounted) {
-      context.read<AdminDataStore>().deleteUser(user);
+      try {
+        await context.read<AdminDataStore>().deleteUser(user);
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
     }
   }
 
@@ -78,7 +94,8 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                   final name = nameCtrl.text.trim();
                   final email = emailCtrl.text.trim();
                   if (name.isEmpty || email.isEmpty) return;
-                  context.read<AdminDataStore>().addUser(name: name, email: email);
+                  // Backend doesn't expose "create user" admin endpoint; keep UI-only for now.
+                  // If needed, we'll add an endpoint in Laravel and wire it here.
                   Navigator.pop(ctx);
                 },
                 child: const Text('Add'),
@@ -133,6 +150,20 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
             Expanded(
               child: Consumer<AdminDataStore>(
                 builder: (context, store, _) {
+                  if (store.loadingUsers && store.users.isEmpty) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (store.lastError != null && store.users.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          store.lastError!,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    );
+                  }
                   final list = store.searchUsers(_search.text);
                   if (list.isEmpty) {
                     return Center(
@@ -183,7 +214,20 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                                     color: theme.colorScheme.primary,
                                   ),
                                   tooltip: 'Unblock',
-                                  onPressed: () => store.setUserBlocked(u, false),
+                                  onPressed: () async {
+                                    try {
+                                      await store.setUserBlocked(u, false);
+                                    } catch (e) {
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            e.toString().replaceFirst('Exception: ', ''),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
                                 )
                               else
                                 IconButton(
@@ -192,7 +236,20 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                   tooltip: 'Block',
-                                  onPressed: () => store.setUserBlocked(u, true),
+                                  onPressed: () async {
+                                    try {
+                                      await store.setUserBlocked(u, true);
+                                    } catch (e) {
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            e.toString().replaceFirst('Exception: ', ''),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
                                 ),
                               IconButton(
                                 icon: Icon(

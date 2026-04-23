@@ -29,7 +29,7 @@ class AppBackground extends StatelessWidget {
               fit: BoxFit.cover,
               alignment: Alignment.center,
               filterQuality: FilterQuality.medium,
-              errorBuilder: (_, __, ___) => ColoredBox(
+              errorBuilder: (context, error, stackTrace) => ColoredBox(
                 color: theme.colorScheme.surface,
                 child: const Center(
                   child: Text('Missing assets/images/bg.jpeg'),

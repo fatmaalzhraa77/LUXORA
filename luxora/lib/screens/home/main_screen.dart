@@ -13,11 +13,12 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+  /// Default tab: Explore (Chat is not a route — back button there used to pop nothing).
   int currentIndex = 0;
 
   final List<Widget> screens = const [
-    ChatScreen(),
     ExploreScreen(),
+    ChatScreen(),
     ScanScreen(),
     GalleryScreen(),
     SettingsScreen(),
@@ -43,12 +44,12 @@ class _MainScreenState extends State<MainScreen> {
 
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            label: 'Chat bot',
-          ),
-          BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
             label: 'Explore',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat_bubble_outline),
+            label: 'Chat bot',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.camera_alt_outlined),

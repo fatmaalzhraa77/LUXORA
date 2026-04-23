@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'dashboard_screen.dart';
+import '../../core/admin_data_store.dart';
 import 'landmarks_admin_screen.dart';
 import 'settings_screen.dart';
 import 'users_admin_screen.dart';
@@ -24,6 +26,16 @@ class _MainScreenState extends State<MainScreen> {
         const LandmarksAdminScreen(),
         const SettingsScreen(),
       ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch backend data once after login.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<AdminDataStore>().refreshAll();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

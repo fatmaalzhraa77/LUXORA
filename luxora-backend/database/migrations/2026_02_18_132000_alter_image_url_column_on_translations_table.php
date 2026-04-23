@@ -10,7 +10,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement('ALTER TABLE translations MODIFY image_url LONGTEXT');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE translations MODIFY image_url LONGTEXT');
+        }
     }
 
     /**
@@ -18,6 +20,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement('ALTER TABLE translations MODIFY image_url VARCHAR(255)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE translations MODIFY image_url VARCHAR(255)');
+        }
     }
 };

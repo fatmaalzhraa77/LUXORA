@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 // Auth Routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -28,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('admin')->group(function () {
         Route::post('/landmarks', [LandmarkController::class, 'store']);
         Route::put('/landmarks/{landmark}', [LandmarkController::class, 'update']);
+        Route::post('/landmarks/{landmark}', [LandmarkController::class, 'update']); // Add this for multipart updates
         Route::delete('/landmarks/{landmark}', [LandmarkController::class, 'destroy']);
     });
 

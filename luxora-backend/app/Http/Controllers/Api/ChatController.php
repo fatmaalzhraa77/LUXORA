@@ -20,8 +20,14 @@ class ChatController extends Controller
             'is_bot' => false,
         ]);
 
-        // Placeholder for external Chatbot API interaction
-        $botResponseText = "This is a simulated response to: " . $request->message;
+        // Basic Arabic detection (checking for Arabic characters)
+        $isArabic = preg_match('/[\x{0600}-\x{06FF}]/u', $request->message);
+
+        if ($isArabic) {
+            $botResponseText = "هذا رد تجريبي على رسالتك: " . $request->message;
+        } else {
+            $botResponseText = "This is a simulated response to: " . $request->message;
+        }
 
         // Save bot response
         $botMessage = $request->user()->chatMessages()->create([

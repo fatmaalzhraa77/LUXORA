@@ -350,7 +350,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             // 🔹 Nationality
             DropdownButtonFormField<String>(
-              value: dropdownNationalityValue,
+              initialValue: dropdownNationalityValue,
               decoration: InputDecoration(
                 hintText: "Nationality",
                 filled: true,

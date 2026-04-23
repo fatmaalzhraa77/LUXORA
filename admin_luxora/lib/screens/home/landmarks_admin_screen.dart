@@ -1,12 +1,29 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../core/api_config.dart';
 import '../../core/admin_data_store.dart';
 import '../../widgets/app_background.dart';
 import 'details_screen.dart';
 
-class LandmarksAdminScreen extends StatelessWidget {
+class LandmarksAdminScreen extends StatefulWidget {
   const LandmarksAdminScreen({super.key});
+
+  @override
+  State<LandmarksAdminScreen> createState() => _LandmarksAdminScreenState();
+}
+
+class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<AdminDataStore>().fetchLandmarks();
+    });
+  }
 
   void _showLandmarkEditor(BuildContext context, Landmark? existing) {
     final isNew = existing == null;
@@ -19,106 +36,213 @@ class LandmarksAdminScreen extends StatelessWidget {
       text: existing != null ? '${existing.lng}' : '',
     );
     final photoCtrl = TextEditingController(text: existing?.photoUrl ?? '');
+    File? selectedFile;
 
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  isNew ? 'Add landmark' : 'Edit landmark',
-                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: descCtrl,
-                  decoration: const InputDecoration(labelText: 'Description'),
-                  maxLines: 3,
-                ),
-                const SizedBox(height: 12),
-                Row(
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: latCtrl,
-                        decoration: const InputDecoration(labelText: 'Latitude'),
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                      ),
+                    Text(
+                      isNew ? 'Add landmark' : 'Edit landmark',
+                      style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: lngCtrl,
-                        decoration: const InputDecoration(labelText: 'Longitude'),
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: nameCtrl,
+                      decoration: const InputDecoration(labelText: 'Name'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: descCtrl,
+                      decoration: const InputDecoration(labelText: 'Description'),
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: latCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Latitude',
+                              hintText: '-90 to 90',
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: lngCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Longitude',
+                              hintText: '-180 to 180',
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Landmark Image',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    if (selectedFile != null)
+                      Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.file(
+                              selectedFile!,
+                              height: 140,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: CircleAvatar(
+                              backgroundColor: Colors.black54,
+                              child: IconButton(
+                                onPressed: () => setModalState(() => selectedFile = null),
+                                icon: const Icon(Icons.close, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else ...[
+                      if (!isNew && existing?.photoUrl != null && existing!.photoUrl.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: _LandmarkImage(url: existing!.photoUrl, height: 120),
+                          ),
+                        ),
+                      TextField(
+                        controller: photoCtrl,
+                        decoration: InputDecoration(
+                          labelText: 'Photo URL',
+                          hintText: 'https://...',
+                          suffixIcon: IconButton(
+                            onPressed: () async {
+                              final picker = ImagePicker();
+                              final img = await picker.pickImage(source: ImageSource.gallery);
+                              if (img != null) {
+                                setModalState(() {
+                                  selectedFile = File(img.path);
+                                  photoCtrl.clear();
+                                });
+                              }
+                            },
+                            icon: const Icon(Icons.add_photo_alternate_outlined),
+                            tooltip: 'Pick from device',
+                          ),
+                        ),
+                        keyboardType: TextInputType.url,
                       ),
+                    ],
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: () {
+                        final name = nameCtrl.text.trim();
+                        final desc = descCtrl.text.trim();
+                        final photo = photoCtrl.text.trim();
+                        final latText = latCtrl.text.trim();
+                        final lngText = lngCtrl.text.trim();
+
+                        if (name.isEmpty) {
+                          _showToast(ctx, 'Name is required');
+                          return;
+                        }
+
+                        final lat = double.tryParse(latText);
+                        if (lat == null || lat < -90 || lat > 90) {
+                          _showToast(ctx, 'Latitude must be between -90 and 90');
+                          return;
+                        }
+
+                        final lng = double.tryParse(lngText);
+                        if (lng == null || lng < -180 || lng > 180) {
+                          _showToast(ctx, 'Longitude must be between -180 and 180');
+                          return;
+                        }
+
+                        if (photo.isEmpty && selectedFile == null) {
+                          _showToast(ctx, 'Please provide a Photo URL or pick an image');
+                          return;
+                        }
+
+                        final store = context.read<AdminDataStore>();
+                        if (isNew) {
+                          store
+                              .addLandmark(
+                            name: name,
+                            description: desc,
+                            lat: lat,
+                            lng: lng,
+                            photoUrl: photo.isNotEmpty ? photo : null,
+                            imageFile: selectedFile,
+                          )
+                              .catchError((e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+                            );
+                          });
+                        } else {
+                          store
+                              .updateLandmark(
+                            existing,
+                            name: name,
+                            description: desc,
+                            lat: lat,
+                            lng: lng,
+                            photoUrl: photo.isNotEmpty ? photo : null,
+                            imageFile: selectedFile,
+                          )
+                              .catchError((e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+                            );
+                          });
+                        }
+                        Navigator.pop(ctx);
+                      },
+                      child: Text(isNew ? 'Add landmark' : 'Save changes'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: photoCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Photo URL',
-                    hintText: 'https://...',
-                  ),
-                  keyboardType: TextInputType.url,
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: () {
-                    final name = nameCtrl.text.trim();
-                    final desc = descCtrl.text.trim();
-                    final photo = photoCtrl.text.trim();
-                    final lat = double.tryParse(latCtrl.text.trim());
-                    final lng = double.tryParse(lngCtrl.text.trim());
-                    if (name.isEmpty || lat == null || lng == null || photo.isEmpty) {
-                      return;
-                    }
-                    final store = context.read<AdminDataStore>();
-                    if (isNew) {
-                      store.addLandmark(
-                        name: name,
-                        description: desc,
-                        lat: lat,
-                        lng: lng,
-                        photoUrl: photo,
-                      );
-                    } else {
-                      store.updateLandmark(
-                        existing,
-                        name: name,
-                        description: desc,
-                        lat: lat,
-                        lng: lng,
-                        photoUrl: photo,
-                      );
-                    }
-                    Navigator.pop(ctx);
-                  },
-                  child: Text(isNew ? 'Add landmark' : 'Save changes'),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
+    );
+  }
+
+  void _showToast(BuildContext ctx, String msg) {
+    ScaffoldMessenger.of(ctx).showSnackBar(
+      SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -135,7 +259,14 @@ class LandmarksAdminScreen extends StatelessWidget {
       ),
     );
     if (ok == true && context.mounted) {
-      context.read<AdminDataStore>().deleteLandmark(lm);
+      try {
+        await context.read<AdminDataStore>().deleteLandmark(lm);
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
     }
   }
 
@@ -173,6 +304,20 @@ class LandmarksAdminScreen extends StatelessWidget {
             Expanded(
               child: Consumer<AdminDataStore>(
                 builder: (context, store, _) {
+                  if (store.loadingLandmarks && store.landmarks.isEmpty) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (store.lastError != null && store.landmarks.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          store.lastError!,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    );
+                  }
                   final items = store.landmarks;
                   final bottomInset =
                       MediaQuery.of(context).padding.bottom + kBottomNavigationBarHeight;
@@ -186,7 +331,7 @@ class LandmarksAdminScreen extends StatelessWidget {
                             child: Image.asset(
                               'assets/images/logo_trans.png',
                               height: screenHeight * 0.14,
-                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                              errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -431,13 +576,15 @@ class _LandmarkImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    if (url.startsWith('http')) {
+    final resolvedUrl = ApiConfig.mediaUrl(url);
+
+    if (resolvedUrl != null && resolvedUrl.startsWith('http')) {
       return Image.network(
-        url,
+        resolvedUrl,
         height: height,
         width: double.infinity,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (context, error, stackTrace) => Container(
           height: height,
           color: theme.colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
@@ -450,7 +597,7 @@ class _LandmarkImage extends StatelessWidget {
       height: height,
       width: double.infinity,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(
+      errorBuilder: (context, error, stackTrace) => Container(
         height: height,
         color: theme.colorScheme.surfaceContainerHighest,
         alignment: Alignment.center,

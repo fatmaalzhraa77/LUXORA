@@ -3,6 +3,7 @@ import '../../core/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_background.dart';
 import 'signup_screen.dart';
+import 'forgot_password_screen.dart';
 import '../home/main_screen.dart';
 
 // 1. Convert LoginScreen to StatefulWidget
@@ -135,7 +136,31 @@ _buildField(
     },
   ),
 ),
-           
+
+            const SizedBox(height: 10),
+
+            Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ForgotPasswordScreen(),
+                    ),
+                  );
+                },
+                child: const Text(
+                  "Forgot Password?",
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
 
             // Login Button
             SizedBox(
@@ -210,6 +235,12 @@ _buildField(
         keyboardType: keyboardType,
         autocorrect: false,
         obscureText: obscure,
+        style: TextStyle(
+          color: Theme.of(context).brightness == Brightness.light 
+              ? Colors.black 
+              : Colors.white,
+          fontFamilyFallback: const ['Arial', 'sans-serif'],
+        ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: Colors.grey),

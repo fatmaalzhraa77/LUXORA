@@ -126,10 +126,10 @@ class ApiService {
     return _safeRequest<User>(
       request: () async {
         final formData = FormData.fromMap({
-          if (name != null) 'name': name,
-          if (nationality != null) 'nationality': nationality,
-          if (password != null) 'password': password,
-          if (passwordConfirmation != null) 'password_confirmation': passwordConfirmation,
+          'name': ?name,
+          'nationality': ?nationality,
+          'password': ?password,
+          'password_confirmation': ?passwordConfirmation,
           if (avatarFile != null)
             'avatar': await MultipartFile.fromFile(
               avatarFile.path,
@@ -198,7 +198,7 @@ class ApiService {
         final formData = FormData.fromMap({
           'translated_text': translatedText,
           if (originalText != null && originalText.trim().isNotEmpty) 'original_text': originalText,
-          if (confidenceScore != null) 'confidence_score': confidenceScore,
+          'confidence_score': ?confidenceScore,
           'image': await MultipartFile.fromFile(
             imageFile.path,
             filename: path.basename(imageFile.path),
@@ -280,14 +280,14 @@ class ApiService {
         '/favorites',
         data: {'landmark_id': landmarkId},
       ),
-      parser: (_) => null,
+      parser: (_) {},
     );
   }
 
   Future<ApiResponse<void>> removeFavorite(int landmarkId) async {
     return _safeRequest<void>(
       request: () => _dio.delete<dynamic>('/favorites/$landmarkId'),
-      parser: (_) => null,
+      parser: (_) {},
     );
   }
 

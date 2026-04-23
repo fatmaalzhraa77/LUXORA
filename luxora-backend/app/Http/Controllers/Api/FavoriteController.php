@@ -12,7 +12,9 @@ class FavoriteController extends Controller
      */
     public function index(Request $request)
     {
-        $landmarks = $request->user()
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $landmarks = $user
             ->favoriteLandmarks()
             ->withPivot('created_at')
             ->get()
@@ -57,7 +59,9 @@ class FavoriteController extends Controller
      */
     public function destroy(Request $request, $landmarkId)
     {
-        $request->user()->favoriteLandmarks()->detach($landmarkId);
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $user->favoriteLandmarks()->detach($landmarkId);
 
         return response()->json(['message' => 'Removed from favorites'], 200);
     }

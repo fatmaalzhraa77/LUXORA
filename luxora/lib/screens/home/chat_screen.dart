@@ -179,6 +179,7 @@ class _ChatScreenState extends State<ChatScreen> {
             color: isMe
                 ? theme.colorScheme.onPrimary
                 : theme.colorScheme.onSurface,
+            fontFamilyFallback: const ['Arial', 'sans-serif'],
           ),
         ),
       ),
@@ -248,7 +249,6 @@ class _ChatScreenState extends State<ChatScreen> {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-
                   const Text(
                     "Chat Assistant",
                     style: TextStyle(
@@ -257,24 +257,6 @@ class _ChatScreenState extends State<ChatScreen> {
                       color: AppColors.primary,
                     ),
                   ),
-
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Text(
-                        "<",
-                        style: theme.textTheme.headlineSmall
-                            ?.copyWith(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color:
-                              theme.colorScheme.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-
                   const Align(
                     alignment: Alignment.centerRight,
                     child: CircleAvatar(
@@ -317,16 +299,20 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               child: Row(
                 children: [
-                  IconButton(
-                    icon: const Icon(Icons.add),
-                    onPressed: () {},
-                  ),
+                  const SizedBox(width: 15),
                   Expanded(
                     child: TextField(
                       controller: _controller,
                       onSubmitted: (_) => sendMessage(),
+                      style: TextStyle(
+                        color: theme.brightness == Brightness.light 
+                            ? Colors.black 
+                            : Colors.white,
+                        fontFamilyFallback: const ['Arial', 'sans-serif'],
+                      ),
                       decoration: const InputDecoration(
                         hintText: "Type message...",
+                        hintStyle: TextStyle(fontFamilyFallback: ['Arial', 'sans-serif']),
                         border: InputBorder.none,
                       ),
                     ),

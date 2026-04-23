@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
 import 'translation_screen.dart'; // ← separate file now
@@ -21,14 +22,72 @@ class _ScanScreenState extends State<ScanScreen> {
   ScanMode _selectedMode = ScanMode.translate;
 
   Future<void> _pickFromCamera() async {
-    final XFile? photo = await _picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 90,
-    );
-    if (photo != null) {
-      setState(() => _selectedImage = File(photo.path));
-      _goToSelectedFlow();
+    // Check permission status
+    var status = await Permission.camera.status;
+
+    if (status.isDenied) {
+      // Request permission again if denied
+      status = await Permission.camera.request();
     }
+
+    if (status.isPermanentlyDenied) {
+      // Show dialog to open settings if permanently denied
+      if (mounted) {
+        _showPermissionDialog();
+      }
+      return;
+    }
+
+    if (status.isGranted) {
+      final XFile? photo = await _picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 90,
+      );
+      if (photo != null) {
+        setState(() => _selectedImage = File(photo.path));
+        _goToSelectedFlow();
+      }
+    } else {
+      // User still denied or something went wrong
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Camera permission is required to scan.'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showPermissionDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Camera Permission'),
+        content: const Text(
+          'We need camera access to scan and translate text or recognize landmarks. Please enable it in the app settings.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              openAppSettings();
+              Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Settings'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _pickFromGallery() async {

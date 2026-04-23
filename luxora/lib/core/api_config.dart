@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Global API configuration — mirrors `luxora-fullweb` axios `baseURL: ${origin}/api`.
 ///
 /// Replace `[INSERT_YOUR_IP_HERE]` with your machine’s LAN IP from `ipconfig`
@@ -5,8 +7,23 @@
 class ApiConfig {
   ApiConfig._();
 
-  /// Full API prefix including `/api`. Must match [routes/api.php] mount.
-  static const String baseUrl = 'http://192.168.1.9:8000/api';
+  static String get baseUrl {
+    const fromEnv = String.fromEnvironment('API_BASE_URL');
+    if (fromEnv.isNotEmpty) {
+      return fromEnv;
+    }
+    
+    if (kIsWeb) {
+      return 'http://localhost:8000/api';
+    }
+
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return 'http://10.0.2.2:8000/api';
+      default:
+        return 'http://localhost:8000/api';
+    }
+  }
 
   /// Same as [baseUrl] (alias for older call sites).
   static String get apiBaseUrl => baseUrl;

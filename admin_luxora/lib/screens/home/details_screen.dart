@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/api_config.dart';
 import '../../core/admin_data_store.dart';
 
 class DetailsPage extends StatefulWidget {
@@ -56,12 +57,14 @@ class _DetailsPageState extends State<DetailsPage> {
               widget.title,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
+                fontFamilyFallback: const ['Arial', 'sans-serif'],
               ),
             ),
             Text(
               widget.subtitle,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
+                fontFamilyFallback: const ['Arial', 'sans-serif'],
               ),
             ),
           ],
@@ -70,26 +73,27 @@ class _DetailsPageState extends State<DetailsPage> {
       body: Column(
         children: [
           SizedBox(
-            height: 180,
+            height: 220,
             child: FlutterMap(
               options: MapOptions(
                 initialCenter: location,
-                initialZoom: 14,
+                initialZoom: 15,
               ),
               children: [
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.example.admin_luxora',
                 ),
                 MarkerLayer(
                   markers: [
                     Marker(
                       point: location,
-                      width: 40,
-                      height: 40,
+                      width: 50,
+                      height: 50,
                       child: Icon(
                         Icons.location_on,
-                        color: theme.colorScheme.error,
-                        size: 35,
+                        color: theme.colorScheme.primary,
+                        size: 45,
                       ),
                     ),
                   ],
@@ -99,52 +103,73 @@ class _DetailsPageState extends State<DetailsPage> {
           ),
           Expanded(
             child: Container(
-              margin: const EdgeInsets.only(top: 16),
-              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(top: 0),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
+                  top: Radius.circular(32),
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -5),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: _DetailImage(path: widget.image, height: 180),
+                    child: _DetailImage(path: widget.image, height: 160),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Text(
                     widget.title,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
+                      fontFamilyFallback: const ['Arial', 'sans-serif'],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(Icons.location_pin, size: 16, color: theme.colorScheme.primary),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          widget.subtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontFamilyFallback: const ['Arial', 'sans-serif'],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   Text(
                     'ABOUT',
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onSurfaceVariant,
-                      letterSpacing: 1,
+                      color: theme.colorScheme.primary,
+                      letterSpacing: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Expanded(
                     child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
                       child: Text(
                         widget.about.isEmpty
                             ? 'No description provided.'
                             : widget.about,
-                        style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.6,
+                          fontFamilyFallback: const ['Arial', 'sans-serif'],
+                        ),
                       ),
                     ),
                   ),
@@ -167,17 +192,19 @@ class _DetailImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    if (path.startsWith('http')) {
+    final resolvedUrl = ApiConfig.mediaUrl(path);
+
+    if (resolvedUrl != null && resolvedUrl.startsWith('http')) {
       return Image.network(
-        path,
+        resolvedUrl,
         height: height,
         width: double.infinity,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (context, error, stackTrace) => Container(
           height: height,
           color: theme.colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
-          child: const Icon(Icons.broken_image_outlined, size: 48),
+          child: const Icon(Icons.broken_image_outlined),
         ),
       );
     }
@@ -186,11 +213,11 @@ class _DetailImage extends StatelessWidget {
       height: height,
       width: double.infinity,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(
+      errorBuilder: (context, error, stackTrace) => Container(
         height: height,
         color: theme.colorScheme.surfaceContainerHighest,
         alignment: Alignment.center,
-        child: const Icon(Icons.image_not_supported_outlined, size: 48),
+        child: const Icon(Icons.image_not_supported_outlined),
       ),
     );
   }
