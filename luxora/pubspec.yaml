@@ -49,6 +49,9 @@ dependencies:
   shared_preferences: ^2.2.2
   path_provider: ^2.1.5
   permission_handler: ^11.3.1
+  tflite_flutter: ^0.12.1
+  image: ^4.5.4
+
 
 
 dev_dependencies:
@@ -83,6 +86,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/luxora_model.tflite
+    - assets/labels.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:
