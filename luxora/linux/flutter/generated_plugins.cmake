@@ -9,6 +9,10 @@ list(APPEND FLUTTER_PLUGIN_LIST
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
   jni
+<<<<<<< HEAD
+=======
+  tflite_flutter
+>>>>>>> bb8abccda5987c5b6e464fe5a555b163415872f9
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)
