@@ -1,0 +1,303 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import '../../core/app_colors.dart';
+import '../../widgets/app_background.dart';
+import '../../services/landmark_api_service.dart'; // 👈 مهم
+
+class LandmarkRecognitionScreen extends StatefulWidget {
+  final File imageFile;
+
+  const LandmarkRecognitionScreen({super.key, required this.imageFile});
+
+  @override
+  State<LandmarkRecognitionScreen> createState() =>
+      _LandmarkRecognitionScreenState();
+}
+
+class _LandmarkRecognitionScreenState extends State<LandmarkRecognitionScreen> {
+  bool _isLoading = true;
+  String? _error;
+  String? _topLandmark;
+  List<_LandmarkScore> _predictions = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _recognizeLandmark();
+  }
+
+  Future<void> _recognizeLandmark() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final data =
+          await LandmarkApiService.predict(widget.imageFile);
+
+      final landmarkName = data['prediction'] ?? 'Unknown Landmark';
+      final confidence =
+          (data['confidence'] as num).toDouble() / 100;
+
+      setState(() {
+        _topLandmark = landmarkName;
+        _predictions = [
+          _LandmarkScore(
+            name: landmarkName,
+            confidence: confidence,
+          ),
+        ];
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString(); // 👈 هيظهر السبب الحقيقي
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBackground(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 12, 10),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: AppColors.primary,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                ),
+                const Expanded(
+                  child: Text(
+                    'Landmark Recognition',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 40),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.file(
+                      widget.imageFile,
+                      width: double.infinity,
+                      height: 260,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  /// 🔄 Loading
+                  if (_isLoading)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 42),
+                        child: Column(
+                          children: [
+                            CircularProgressIndicator(
+                                color: AppColors.primary),
+                            SizedBox(height: 14),
+                            Text(
+                              'Recognizing landmark...',
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+
+                  /// ❌ Error
+                  else if (_error != null)
+                    _ErrorCard(
+                      message: _error!,
+                      onRetry: _recognizeLandmark,
+                    )
+
+                  /// ✅ Result
+                  else
+                    _ResultsCard(
+                      topLandmark: _topLandmark ?? 'Unknown',
+                      predictions: _predictions,
+                    ),
+
+                  const SizedBox(height: 26),
+
+                  /// 🔁 Retry Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: OutlinedButton.icon(
+                      onPressed: _recognizeLandmark,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text(
+                        'Scan Again',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResultsCard extends StatelessWidget {
+  final String topLandmark;
+  final List<_LandmarkScore> predictions;
+
+  const _ResultsCard({
+    required this.topLandmark,
+    required this.predictions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withOpacity(0.22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Result',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            topLandmark,
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 18),
+          ...predictions.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _ScoreRow(item: item),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScoreRow extends StatelessWidget {
+  final _LandmarkScore item;
+
+  const _ScoreRow({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (item.confidence * 100).round();
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                item.name,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Text('$percent%'),
+          ],
+        ),
+        const SizedBox(height: 6),
+        LinearProgressIndicator(
+          value: item.confidence,
+          minHeight: 8,
+        ),
+      ],
+    );
+  }
+}
+
+class _LandmarkScore {
+  final String name;
+  final double confidence;
+
+  const _LandmarkScore({
+    required this.name,
+    required this.confidence,
+  });
+}
+
+class _ErrorCard extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _ErrorCard({
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          message,
+          style: const TextStyle(color: Colors.red),
+        ),
+        TextButton(
+          onPressed: onRetry,
+          child: const Text("Retry"),
+        ),
+      ],
+    );
+  }
+}

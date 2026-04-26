@@ -1,0 +1,25 @@
+# Python
+luxora-ml-api/venv/
+__pycache__/
+*.pyc
+
+# Flutter
+build/
+.dart_tool/
+.packages
+
+# Laravel / Admin ❌ مش عايزينهم
+luxora-backend/
+admin_luxora/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# ML Models (لو كبيرة)
+*.h5
+*.keras
