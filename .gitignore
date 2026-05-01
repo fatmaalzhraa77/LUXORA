@@ -32,3 +32,5 @@ Thumbs.db
 
 # Cursor
 **/.cursor/
+
+luxora-ml-api/models/
