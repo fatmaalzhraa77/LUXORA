@@ -10,12 +10,10 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
-<<<<<<< HEAD
-=======
+
 aaptOptions {
         noCompress("tflite", "lite")
     }
->>>>>>> bb8abccda5987c5b6e464fe5a555b163415872f9
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

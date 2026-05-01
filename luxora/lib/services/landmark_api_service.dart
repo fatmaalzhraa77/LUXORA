@@ -7,7 +7,7 @@ class LandmarkApiService {
 
   static Future<Map<String, dynamic>> predict(File imageFile) async {
     try {
-      final uri = Uri.parse('$baseUrl/predict');
+      final uri = Uri.parse('$baseUrl/api/predict');
 
       final request = http.MultipartRequest('POST', uri)
         ..files.add(
