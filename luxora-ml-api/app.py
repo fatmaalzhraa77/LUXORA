@@ -12,7 +12,7 @@ API_PREFIX = "/api"
 # =========================
 # Models
 # =========================
-print("🔥 Loading Places model...")
+print(" Loading Places model...")
 model1 = tf.keras.models.load_model('models/Luxora_Final_Model_v1.keras')
 print("✅ Places model loaded!")
 
@@ -23,13 +23,13 @@ class_names_1 = [
     'Luxor Temple'
 ]
 
-print("🔥 Loading YOLO model...")
+print(" Loading YOLO model...")
 model2 = YOLO("models/best.pt")
 print("✅ YOLO model loaded!")
 
 
 # =========================
-# 🧠 Normalize (IMPORTANT FIX)
+#  Normalize (IMPORTANT FIX)
 # =========================
 def normalize(text):
     return text.strip().lower()
@@ -67,7 +67,7 @@ translations = {
     norm_set(['Uniting Scene']):
         "The Uniting of the Two Lands, known as the Sema-Tawy scene, is a powerful symbolic composition frequently found on the thrones of colossal statues or the bases of temple walls. The scene features two figures—often the Nile god Hapy in duplicate, or a combination of deities like Horus and Seth—standing on either side of a central pole. They are shown tying together the long-stemmed lotus (representing Upper Egypt) and the papyrus (representing Lower Egypt) around a central sema hieroglyph, which itself translates to (union).",
 
-    # 🔥 IMPORTANT FIX HERE (singular + normalized)
+    #  IMPORTANT FIX HERE (singular + normalized)
     norm_set(['Son of Ramses']):
         "The Sons of Ramesses scene is a grand, repetitive composition typically found on the exterior walls or pylons of temples like Luxor or the Ramesseum. It depicts a long procession of the Pharaoh’s many sons, arranged in a strict, linear hierarchy based on their birth order. Each prince is shown in a standardized (walking) profile, wearing the Side-lock of Youth (a thick braid on the side of a shaven head) and holding a ceremonial fan or a scepter. Despite the uniform appearance of their bodies, each figure is individualized by a unique hieroglyphic inscription above or beside them, identifying them by name and title, such as the famous Prince Khaemwaset.",
 
