@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../services/admin_api_service.dart';
+import '../services/auth_service.dart';
 
 class AdminUser {
   AdminUser({
@@ -44,9 +45,17 @@ class AdminDataStore extends ChangeNotifier {
 
   final List<AdminUser> _users = [];
   final List<Landmark> _landmarks = [];
+  Map<String, dynamic>? _currentUser;
 
   List<AdminUser> get users => List.unmodifiable(_users);
   List<Landmark> get landmarks => List.unmodifiable(_landmarks);
+  Map<String, dynamic>? get currentUser => _currentUser;
+  bool get isCurrentUserAdmin => _currentUser?['role']?.toString() == 'admin';
+
+  set currentUser(Map<String, dynamic>? user) {
+    _currentUser = user;
+    notifyListeners();
+  }
 
   int get userCount => _users.length;
   int get landmarkCount => _landmarks.length;
@@ -76,13 +85,29 @@ class AdminDataStore extends ChangeNotifier {
         .toList();
   }
 
+  Future<void> fetchCurrentUser() async {
+    try {
+      final authService = AuthService();
+      _currentUser = await authService.getCurrentUser();
+      notifyListeners();
+    } catch (e) {
+      _currentUser = null;
+      notifyListeners();
+    }
+  }
+
   Future<void> refreshAll() async {
     _lastError = null;
     notifyListeners();
-    await Future.wait([
-      fetchUsers(),
-      fetchLandmarks(),
-    ]);
+    try {
+      await Future.wait([
+        fetchUsers(),
+        fetchLandmarks(),
+      ]);
+    } catch (e) {
+      _lastError = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+    }
   }
 
   Future<void> fetchUsers() async {

@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/auth_storage.dart';
+import '../../core/admin_data_store.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
 import '../auth/login_screen.dart';
 import '../home/main_screen.dart';
+import '../../services/auth_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -25,14 +28,41 @@ class _SplashScreenState extends State<SplashScreen> {
     final token = await AuthStorage.getToken();
     if (!mounted) return;
 
-    final nextScreen = (token != null && token.isNotEmpty)
-        ? const MainScreen()
-        : const LoginScreen();
+    if (token == null || token.isEmpty) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+      return;
+    }
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => nextScreen),
-    );
+    try {
+      final authService = const AuthService();
+      final user = await authService.getCurrentUser();
+      
+      if (!mounted) return;
+      
+      context.read<AdminDataStore>().currentUser = user;
+      
+      if (user['role']?.toString() == 'admin') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const MainScreen()),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const MainScreen()),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      await AuthStorage.clearToken();
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+    }
   }
 
   @override

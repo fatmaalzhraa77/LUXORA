@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
+import '../../core/admin_data_store.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_background.dart';
 import 'signup_screen.dart';
@@ -40,7 +42,17 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
     try {
       await _authService.login(email: email, password: password);
+      
       if (!mounted) return;
+      
+      final user = await _authService.getCurrentUser();
+      
+      if (!mounted) return;
+      
+      if (context.mounted) {
+        context.read<AdminDataStore>().currentUser = user;
+      }
+      
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const MainScreen()),

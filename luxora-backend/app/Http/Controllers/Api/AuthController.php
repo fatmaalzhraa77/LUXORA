@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Mail\PasswordResetMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Log;
 
@@ -140,7 +142,8 @@ class AuthController extends Controller
             ['token' => $code, 'created_at' => now()]
         );
 
-        // In a real app, send email here. For now, it's logged.
+        Mail::to($request->email)->send(new PasswordResetMail($code));
+
         Log::info("Password reset code for {$request->email}: {$code}");
 
         return response()->json(['message' => 'Reset code sent to your email.']);

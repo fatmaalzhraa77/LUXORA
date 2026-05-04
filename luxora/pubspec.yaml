@@ -43,15 +43,14 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   image_picker: ^1.0.4
+  image: ^4.5.2
+  tflite_flutter: ^0.11.0
 
   flutter_map: ^6.0.0
   latlong2: ^0.9.0
   shared_preferences: ^2.2.2
   path_provider: ^2.1.5
   permission_handler: ^11.3.1
-
-  tflite_flutter: ^0.12.1
-  image: ^4.5.4
 
 
 dev_dependencies:
@@ -86,6 +85,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/model/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

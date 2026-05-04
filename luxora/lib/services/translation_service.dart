@@ -5,23 +5,37 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
 
 import '../core/api_config.dart';
+import '../core/auth_storage.dart';
 
 class TranslationService {
   const TranslationService();
 
-  /// 🔥 Calls YOLO Flask API
-  Future<Map<String, dynamic>> uploadTranslation({
+  Future<String> uploadTranslation({
     required File imageFile,
+    required String translatedText,
+    String? originalText,
+    double? confidenceScore,
   }) async {
-    // =========================
-    // ✅ IMPORTANT FIX HERE
-    // =========================
-    final baseUrl = ApiConfig.mlBaseUrl;
-    final uri = Uri.parse('$baseUrl/predict-yolo');
+    final token = await AuthStorage.getToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login first.');
+    }
 
-    final request = http.MultipartRequest('POST', uri);
+    final uri = Uri.parse('${ApiConfig.apiBaseUrl}/translations');
+    final request = http.MultipartRequest('POST', uri)
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['Accept'] = 'application/json'
+      ..headers['X-Requested-With'] = 'XMLHttpRequest'
+      ..fields['translated_text'] = translatedText;
 
-    // 📦 Attach image
+    if (originalText != null && originalText.trim().isNotEmpty) {
+      request.fields['original_text'] = originalText;
+    }
+
+    if (confidenceScore != null) {
+      request.fields['confidence_score'] = confidenceScore.toString();
+    }
+
     request.files.add(
       await http.MultipartFile.fromPath(
         'image',
@@ -30,96 +44,60 @@ class TranslationService {
       ),
     );
 
-    http.StreamedResponse streamedResponse;
-
+    late final http.StreamedResponse streamedResponse;
     try {
       streamedResponse = await request.send();
-    } on SocketException {
-      throw Exception(
-        'Cannot connect to ML server (check IP / server running)',
-      );
-    } on http.ClientException {
-      throw Exception('Network error while calling ML API');
+    } on http.ClientException catch (_) {
+      throw Exception(_networkErrorMessage());
+    } on SocketException catch (_) {
+      throw Exception(_networkErrorMessage());
     }
-
     final responseBody = await streamedResponse.stream.bytesToString();
-
-    // 🔴 DEBUG: catch wrong endpoint / HTML response
-    if (streamedResponse.statusCode == 404 ||
-        responseBody.contains('<html>')) {
-      throw Exception(
-        'YOLO endpoint not found (404)\n'
-        'Check Flask route: /api/predict-yolo\n\n'
-        'Response:\n$responseBody',
-      );
-    }
-
-    // ❗ handle HTTP errors
-    if (streamedResponse.statusCode < 200 ||
-        streamedResponse.statusCode >= 300) {
-      try {
-        final errorJson = _decodeJsonObject(responseBody);
-        throw Exception(_extractErrorMessage(errorJson, streamedResponse.statusCode));
-      } catch (_) {
-        throw Exception(
-          'Request failed (HTTP ${streamedResponse.statusCode})\n$responseBody',
-        );
-      }
-    }
-
     final json = _decodeJsonObject(responseBody);
 
-    // =========================
-    // ✅ SAFE RESPONSE PARSING
-    // =========================
-    final detectedObjects = (json['detected_objects'] as List? ?? [])
-        .map((e) => e.toString())
-        .toList();
+    if (streamedResponse.statusCode < 200 || streamedResponse.statusCode >= 300) {
+      throw Exception(_extractErrorMessage(json, streamedResponse.statusCode));
+    }
 
-    final translation = json['translation']?.toString() ?? '';
+    final text = json['translated_text']?.toString();
+    if (text == null || text.trim().isEmpty) {
+      throw Exception('Backend did not return translated text.');
+    }
 
-    return {
-      "objects": detectedObjects,
-      "translation": translation,
-      "model": json['model']?.toString() ?? 'yolo',
-      "raw": json,
-    };
+    return text;
   }
 
-  // =========================
-  // JSON decode (SAFE)
-  // =========================
   Map<String, dynamic> _decodeJsonObject(String source) {
     if (source.trim().isEmpty) {
-      throw Exception('Empty response from server');
+      return <String, dynamic>{};
     }
 
     final decoded = jsonDecode(source);
-
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
 
-    throw Exception('Invalid JSON structure:\n$source');
+    return <String, dynamic>{};
   }
 
-  // =========================
-  // Error handling
-  // =========================
-  String _extractErrorMessage(
-    Map<String, dynamic> data,
-    int statusCode,
-  ) {
-    final error = data['error']?.toString();
-    if (error != null && error.isNotEmpty) {
-      return error;
+  String _extractErrorMessage(Map<String, dynamic> data, int statusCode) {
+    if (data['message'] is String && (data['message'] as String).isNotEmpty) {
+      return data['message'] as String;
     }
 
-    final message = data['message']?.toString();
-    if (message != null && message.isNotEmpty) {
-      return message;
+    final errors = data['errors'];
+    if (errors is Map<String, dynamic>) {
+      for (final value in errors.values) {
+        if (value is List && value.isNotEmpty) {
+          return value.first.toString();
+        }
+      }
     }
 
-    return 'Request failed (HTTP $statusCode)';
+    return 'Request failed (HTTP $statusCode).';
+  }
+
+  String _networkErrorMessage() {
+    return 'Unable to reach backend API. Check API_BASE_URL, backend server status, and CORS settings.';
   }
 }

@@ -1,36 +1,23 @@
-# Python
-venv/
-luxora-ml-api/venv/
-__pycache__/
-*.pyc
+# Ignore Cursor settings in any subfolder
+**/.cursor/
 
-# Flutter
-build/
-.dart_tool/
-.packages
-
-# Laravel / Admin ❌ مش عايزينهم
-luxora-backend/
-admin_luxora/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
+# Ignore OS-specific files
 .DS_Store
 Thumbs.db
 
-# ML Models (لو كبيرة)
-*.h5
-*.keras
-*.tflite
-
-# Env files (مهم جداً)
+# Ignore environment files (CRITICAL for security)
 .env
 **/.env
 
-# Cursor
-**/.cursor/
+# Ignore large model files
+*.tflite
+*.h5
+*.pb
+*.onnx
+**/assets/model/
 
-luxora-ml-api/models/
+# Ignore luxora-ml-api directory
+luxora-ml-api/
+
+# Ignore app.py temporarily
+app.py
