@@ -1,7 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
-import '../../services/translation_service.dart';
+import '../../services/ml_api_service.dart';
+import '../../services/api_service.dart';
 import '../../widgets/app_background.dart';
 import 'gallery_store.dart';
 
@@ -12,7 +13,7 @@ class TranslationScreen extends StatefulWidget {
   final String? savedTranslation;
   final String? galleryEntryId;
   final String initialLanguage;
-
+  
   const TranslationScreen({
     super.key,
     required this.imageFile,
@@ -26,37 +27,13 @@ class TranslationScreen extends StatefulWidget {
 }
 
 class _TranslationScreenState extends State<TranslationScreen> {
-  final _translationService = const TranslationService();
-  static const bool _useMockTranslations = false;
-
-  static const Map<String, String> _mockTranslations = {
-    'English':
-        'This appears to be an ancient Egyptian inscription describing an offering to a temple deity. The text likely refers to blessings, protection, and prosperity.',
-    'Arabic':
-        'يبدو أن هذا نقش مصري قديم يصف تقدمة لإله في المعبد. يشير النص غالبًا إلى البركة والحماية والازدهار.',
-    'French':
-        "Cela semble etre une inscription egyptienne ancienne decrivant une offrande a une divinite du temple. Le texte evoque probablement la benediction, la protection et la prosperite.",
-    'German':
-        'Dies scheint eine altagyptische Inschrift zu sein, die eine Opfergabe an eine Tempelgottheit beschreibt. Der Text verweist wahrscheinlich auf Segen, Schutz und Wohlstand.',
-    'Spanish':
-        'Esto parece ser una inscripcion del antiguo Egipto que describe una ofrenda a una deidad del templo. El texto probablemente habla de bendicion, proteccion y prosperidad.',
-    'Italian':
-        "Sembra un'iscrizione dell'antico Egitto che descrive un'offerta a una divinita del tempio. Il testo parla probabilmente di benedizione, protezione e prosperita.",
-    'Portuguese':
-        'Isto parece ser uma inscricao egipcia antiga descrevendo uma oferenda a uma divindade do templo. O texto provavelmente menciona bencao, protecao e prosperidade.',
-    'Russian':
-        'Похоже, это древнеегипетская надпись, описывающая подношение храмовому божеству. Текст, вероятно, говорит о благословении, защите и процветании.',
-    'Chinese': '这看起来是一段古埃及铭文，描述向神庙神祇献祭。内容可能与祝福、保护和繁荣有关。',
-    'Japanese':
-        'これは、神殿の神へ捧げ物をする内容を示した古代エジプトの碑文のようです。文面は祝福、守護、繁栄に関するものと考えられます。',
-  };
-
   // ── State ────────────────────────────────────────────────────
   String _selectedLanguage = 'English';
   String? _translation;
   bool _isLoading = false;
   String? _error;
   bool _isSaved = false;
+  bool _isSaving = false;
 
   final List<String> _languages = [
     'English',
@@ -71,20 +48,22 @@ class _TranslationScreenState extends State<TranslationScreen> {
     'Japanese',
   ];
 
+  
   // ── Lifecycle ────────────────────────────────────────────────
   @override
   void initState() {
     super.initState();
     _selectedLanguage = widget.initialLanguage;
-    _isSaved = GalleryStore.isSaved(widget.imageFile.path);
     if (widget.savedTranslation != null) {
       _translation = widget.savedTranslation;
+      _isSaved = true;
     } else {
       _translate();
+      _isSaved = false;
     }
   }
 
-  // ── Temporary static translation (until backend/model wiring) ──
+  // ── Translation using ML API from app.py ──
   Future<void> _translate() async {
     setState(() {
       _isLoading = true;
@@ -93,21 +72,10 @@ class _TranslationScreenState extends State<TranslationScreen> {
     });
 
     try {
-      if (_useMockTranslations) {
-        await Future<void>.delayed(const Duration(milliseconds: 600));
-        final text =
-            _mockTranslations[_selectedLanguage] ??
-            _mockTranslations['English']!;
-        setState(() => _translation = text);
-      } else {
-        final translatedText = await _translationService.uploadTranslation(
-          imageFile: widget.imageFile,
-          translatedText:
-              _mockTranslations[_selectedLanguage] ?? _mockTranslations['English']!,
-          originalText: 'Source ancient text image scan.',
-        );
-        setState(() => _translation = translatedText);
-      }
+      // Use ML API from app.py for actual hieroglyphics translation
+      final result = await MlApiService.translateHieroglyphics(widget.imageFile, language: _selectedLanguage);
+      final translatedText = result['translation'] as String;
+      setState(() => _translation = translatedText);
     } catch (e) {
       setState(() => _error = 'Error: $e');
     } finally {
@@ -115,30 +83,74 @@ class _TranslationScreenState extends State<TranslationScreen> {
     }
   }
 
-  // ── Language dropdown handler ────────────────────────────────
-  void _onLanguageChanged(String? lang) {
-    if (lang == null || lang == _selectedLanguage) return;
-    setState(() => _selectedLanguage = lang);
-    if (widget.savedTranslation == null) {
-      _translate();
+  
+  bool get _openedFromGallery => widget.galleryEntryId != null;
+
+  Future<void> _saveToGallery() async {
+    if (_translation == null || _translation!.trim().isEmpty || _isSaving) return;
+
+    setState(() => _isSaving = true);
+
+    try {
+      // First check if already saved locally
+      final existingLocal = GalleryStore.findByImagePath(widget.imageFile.path);
+      if (existingLocal != null) {
+        setState(() {
+          _isSaved = true;
+          _isSaving = false;
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Already saved!')),
+          );
+        }
+        return;
+      }
+
+      // Save to local gallery (so it shows up in app's gallery)
+      await GalleryStore.save(
+        imagePath: widget.imageFile.path,
+        translation: _translation!,
+        language: _selectedLanguage,
+      );
+
+      // Save to backend (so user can access from web)
+      final apiService = ApiService();
+      await apiService.createTranslation(
+        imageFile: widget.imageFile,
+        translatedText: _translation!,
+        originalText: 'Scan in $_selectedLanguage',
+        confidenceScore: 0.0,
+      );
+
+      setState(() {
+        _isSaved = true;
+        _isSaving = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Saved to Gallery!')),
+        );
+      }
+    } catch (e) {
+      setState(() => _isSaving = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving: $e')),
+        );
+      }
     }
   }
 
-  bool get _openedFromGallery => widget.galleryEntryId != null;
-
-  void _saveToGallery() {
-    if (_translation == null || _translation!.trim().isEmpty) return;
-
-    GalleryStore.save(
-      imagePath: widget.imageFile.path,
-      translation: _translation!,
-      language: _selectedLanguage,
-    );
-
-    setState(() => _isSaved = true);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Saved to gallery')));
+  // ── Language dropdown handler ────────────────────────────────
+  void _onLanguageChanged(String? lang) {
+    if (lang == null || lang == _selectedLanguage) return;
+    
+    // If opened from gallery, allow translation even with saved translation
+    setState(() => _selectedLanguage = lang);
+    
+    // Always translate when language changes, even if we have a saved translation
+    _translate();
   }
 
   // ── Delete confirmation ──────────────────────────────────────
@@ -157,12 +169,14 @@ class _TranslationScreenState extends State<TranslationScreen> {
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context); // close dialog
               if (widget.galleryEntryId != null) {
-                GalleryStore.removeById(widget.galleryEntryId!);
+                await GalleryStore.removeById(widget.galleryEntryId!);
               }
-              Navigator.pop(context); // go back to previous screen
+              if (mounted) {
+                Navigator.pop(context); // go back to previous screen
+              }
             },
             child: Text('Delete', style: TextStyle(color: Colors.red.shade600)),
           ),
@@ -264,7 +278,7 @@ class _TranslationScreenState extends State<TranslationScreen> {
                   ),
                   const SizedBox(height: 28),
                   const Text(
-                    'Info',
+                    'Translation',
                     style: TextStyle(
                       fontSize: 52,
                       height: 0.9,
@@ -320,23 +334,34 @@ class _TranslationScreenState extends State<TranslationScreen> {
                 child: ElevatedButton(
                   onPressed: _openedFromGallery
                       ? _confirmDelete
-                      : _saveToGallery,
+                      : (_isSaving || _isSaved ? null : () async {
+                          await _saveToGallery();
+                        }),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                    foregroundColor: AppColors.primary,
+                    backgroundColor: _openedFromGallery
+                        ? Colors.red.shade50
+                        : AppColors.primary.withValues(alpha: 0.12),
+                    foregroundColor: _openedFromGallery
+                        ? Colors.red
+                        : AppColors.primary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: Icon(
-                    _openedFromGallery
-                        ? Icons.delete_outline_rounded
-                        : (_isSaved
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded),
-                    size: 26,
-                  ),
+                  child: _isSaving
+                      ? const CircularProgressIndicator(
+                          color: AppColors.primary,
+                          strokeWidth: 2,
+                        )
+                      : Icon(
+                          _openedFromGallery
+                              ? Icons.delete_outline_rounded
+                              : (_isSaved
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded),
+                          size: 26,
+                        ),
                 ),
               ),
             ),

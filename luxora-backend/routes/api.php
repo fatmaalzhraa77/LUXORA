@@ -36,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Translations
     Route::apiResource('translations', TranslationController::class);
+    Route::post('/translate', [TranslationController::class, 'translateImage']);
 
     // Chat
     Route::post('/chat', [ChatController::class, 'sendMessage']);

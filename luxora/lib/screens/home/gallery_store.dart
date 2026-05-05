@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
+import 'dart:io';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/agent_debug_log.dart';
 
@@ -19,6 +22,30 @@ class GalleryEntry {
     required this.language,
     required this.createdAt,
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'imagePath': imagePath,
+      'title': title,
+      'translation': translation,
+      'language': language,
+      'createdAt': createdAt.millisecondsSinceEpoch,
+    };
+  }
+
+  factory GalleryEntry.fromJson(Map<String, dynamic> json) {
+    final createdRaw = json['createdAt'];
+    final createdMs = createdRaw is int ? createdRaw : int.tryParse('$createdRaw');
+    return GalleryEntry(
+      id: json['id']?.toString() ?? '',
+      imagePath: json['imagePath']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      translation: json['translation']?.toString() ?? '',
+      language: json['language']?.toString() ?? '',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(createdMs ?? 0),
+    );
+  }
 }
 
 class GalleryStore {
@@ -29,48 +56,72 @@ class GalleryStore {
 
   static const String _prefsKey = 'gallery_entries_v1';
 
+  static Future<Directory> _getGalleryDirectory() async {
+    final appDocDir = await getApplicationDocumentsDirectory();
+    final galleryDir = Directory('${appDocDir.path}/gallery');
+    if (!await galleryDir.exists()) {
+      await galleryDir.create(recursive: true);
+    }
+    return galleryDir;
+  }
+
+  static Future<String> _copyImageToGallery(String sourceImagePath, String id) async {
+    final galleryDir = await _getGalleryDirectory();
+    final fileExtension = path.extension(sourceImagePath);
+    final newFileName = '$id$fileExtension';
+    final newFilePath = path.join(galleryDir.path, newFileName);
+
+    final sourceFile = File(sourceImagePath);
+    await sourceFile.copy(newFilePath);
+    return newFilePath;
+  }
+
+  static Future<void> _deleteImageFile(String imagePath) async {
+    try {
+      final file = File(imagePath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (e) {
+      debugPrint('Error deleting image file: $e');
+    }
+  }
+
   static Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getStringList(_prefsKey) ?? const <String>[];
       final loaded = <GalleryEntry>[];
+      
       for (final item in raw) {
-        final decoded = jsonDecode(item);
-        if (decoded is! Map) continue;
-        final createdRaw = decoded['createdAt'];
-        final createdMs = createdRaw is int ? createdRaw : int.tryParse('$createdRaw');
-        loaded.add(
-          GalleryEntry(
-            id: decoded['id']?.toString() ?? '',
-            imagePath: decoded['imagePath']?.toString() ?? '',
-            title: decoded['title']?.toString() ?? '',
-            translation: decoded['translation']?.toString() ?? '',
-            language: decoded['language']?.toString() ?? '',
-            createdAt: DateTime.fromMillisecondsSinceEpoch(createdMs ?? 0),
-          ),
-        );
+        try {
+          final decoded = jsonDecode(item) as Map<String, dynamic>;
+          loaded.add(GalleryEntry.fromJson(decoded));
+        } catch (e) {
+          debugPrint('Failed to decode gallery entry: $e');
+          continue;
+        }
       }
+      
       entries.value = loaded;
 
-      // #region agent log
       AgentDebugLog.log(
-        runId: 'pre-fix',
+        runId: 'fix',
         hypothesisId: 'E',
         location: 'gallery_store.dart:init',
         message: 'GalleryStore init loaded',
         data: <String, Object?>{'loadedCount': loaded.length},
       );
-      // #endregion
     } catch (e) {
-      // #region agent log
+      debugPrint('GalleryStore init failed: $e');
       AgentDebugLog.log(
-        runId: 'pre-fix',
+        runId: 'fix',
         hypothesisId: 'E',
         location: 'gallery_store.dart:init:error',
         message: 'GalleryStore init failed',
         data: <String, Object?>{'error': e.toString()},
       );
-      // #endregion
+      entries.value = [];
     }
   }
 
@@ -83,18 +134,21 @@ class GalleryStore {
 
   static bool isSaved(String imagePath) => findByImagePath(imagePath) != null;
 
-  static GalleryEntry save({
+  static Future<GalleryEntry> save({
     required String imagePath,
     required String translation,
     required String language,
-  }) {
+  }) async {
     final existing = findByImagePath(imagePath);
     if (existing != null) return existing;
 
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
     final nextIndex = entries.value.length + 1;
+    final permanentImagePath = await _copyImageToGallery(imagePath, id);
+    
     final entry = GalleryEntry(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      imagePath: imagePath,
+      id: id,
+      imagePath: permanentImagePath,
       title: 'Mural $nextIndex',
       translation: translation,
       language: language,
@@ -102,51 +156,46 @@ class GalleryStore {
     );
 
     entries.value = [entry, ...entries.value];
-    _persistAsync();
-    // #region agent log
+    await _persist();
+    
     AgentDebugLog.log(
-      runId: 'pre-fix',
+      runId: 'fix',
       hypothesisId: 'E',
       location: 'gallery_store.dart:save',
       message: 'GalleryStore saved entry',
       data: <String, Object?>{'count': entries.value.length},
     );
-    // #endregion
+    
     return entry;
   }
 
-  static void removeById(String id) {
+  static Future<void> removeById(String id) async {
+    final entryToRemove = entries.value.firstWhere((entry) => entry.id == id);
+    await _deleteImageFile(entryToRemove.imagePath);
+    
     entries.value = entries.value.where((entry) => entry.id != id).toList();
-    _persistAsync();
-    // #region agent log
+    await _persist();
+    
     AgentDebugLog.log(
-      runId: 'pre-fix',
+      runId: 'fix',
       hypothesisId: 'E',
       location: 'gallery_store.dart:removeById',
       message: 'GalleryStore removed entry',
       data: <String, Object?>{'count': entries.value.length},
     );
-    // #endregion
   }
 
-  static void _persistAsync() {
-    Future<void>(() async {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        final list = entries.value
-            .map(
-              (e) => jsonEncode(<String, Object?>{
-                'id': e.id,
-                'imagePath': e.imagePath,
-                'title': e.title,
-                'translation': e.translation,
-                'language': e.language,
-                'createdAt': e.createdAt.millisecondsSinceEpoch,
-              }),
-            )
-            .toList(growable: false);
-        await prefs.setStringList(_prefsKey, list);
-      } catch (_) {}
-    });
+  static Future<void> _persist() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = entries.value
+          .map((e) => jsonEncode(e.toJson()))
+          .toList(growable: false);
+      await prefs.setStringList(_prefsKey, list);
+      debugPrint('GalleryStore persisted ${list.length} entries');
+    } catch (e) {
+      debugPrint('GalleryStore persist failed: $e');
+      rethrow;
+    }
   }
 }

@@ -14,10 +14,9 @@ Thumbs.db
 *.h5
 *.pb
 *.onnx
+*.pt
+*.keras
+*.pth
 **/assets/model/
-
-# Ignore luxora-ml-api directory
-luxora-ml-api/
-
-# Ignore app.py temporarily
-app.py
+luxora-ml-api/models/
+**/models/

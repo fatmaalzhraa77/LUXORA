@@ -95,16 +95,52 @@ class LandmarkController extends Controller
             'image' => 'required|image|max:10240', // 10MB max
         ]);
 
-        // Placeholder for external AI service integration
-        // In a real scenario, we would send the image to an OCR/Recognition API
+        try {
+            // Convert image to base64
+            $image = $request->file('image');
+            $imageData = base64_encode(file_get_contents($image->getPathname()));
+            $imageBase64 = 'data:' . $image->getMimeType() . ';base64,' . $imageData;
 
-        // Simulating a response
-        return response()->json([
-            'message' => 'Image scanned successfully',
-            'recognized_text' => 'Sample Hieroglyphic Text',
-            'translation' => 'Sample Translation',
-            'landmark_name' => 'Luxor Temple',
-            'confidence' => 0.95,
-        ]);
+            // Send to ML service
+            $client = new \GuzzleHttp\Client();
+            $response = $client->post('http://localhost:5000/api/predict', [
+                'multipart' => [
+                    [
+                        'name'     => 'image',
+                        'contents' => fopen($image->getPathname(), 'r'),
+                        'filename' => $image->getClientOriginalName()
+                    ]
+                ],
+                'timeout' => 30,
+                'connect_timeout' => 10
+            ]);
+
+            $result = json_decode($response->getBody(), true);
+
+            if ($result['success']) {
+                return response()->json([
+                    'message' => $result['message'] ?? 'Image scanned successfully',
+                    'recognized_text' => $result['landmark_name'] ?? 'No landmark recognized',
+                    'landmark_name' => $result['landmark_name'] ?? 'Unknown Landmark',
+                    'confidence' => $result['confidence'] ?? 0.0,
+                    'ml_result' => $result
+                ]);
+            } else {
+                return response()->json([
+                    'message' => 'Scanning failed',
+                    'error' => $result['error'] ?? 'Unknown error occurred'
+                ], 500);
+            }
+
+        } catch (\Exception $e) {
+            // Fallback to placeholder if ML service is unavailable
+            return response()->json([
+                'message' => 'ML service unavailable, using fallback',
+                'recognized_text' => 'Sample Hieroglyphic Text',
+                'landmark_name' => 'Luxor Temple',
+                'confidence' => 0.95,
+                'error' => 'ML service error: ' . $e->getMessage()
+            ], 200);
+        }
     }
 }
