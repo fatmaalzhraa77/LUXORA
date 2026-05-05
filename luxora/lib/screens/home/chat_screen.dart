@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/auth_storage.dart';
+import '../../core/app_localizations.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
 import '../../services/api_service.dart';
@@ -240,6 +241,7 @@ final loaded = (response.data ?? [])
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
 
     return AppBackground(
       child: SafeArea(
@@ -252,8 +254,8 @@ final loaded = (response.data ?? [])
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const Text(
-                    "Chat Assistant",
+                  Text(
+                    loc.translate('chatAssistant'),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -313,9 +315,9 @@ final loaded = (response.data ?? [])
                             : Colors.white,
                         fontFamilyFallback: const ['Arial', 'sans-serif'],
                       ),
-                      decoration: const InputDecoration(
-                        hintText: "Type message...",
-                        hintStyle: TextStyle(
+                      decoration: InputDecoration(
+                        hintText: loc.translate('typeMessage'),
+                        hintStyle: const TextStyle(
                             fontFamilyFallback: ['Arial', 'sans-serif']),
                         border: InputBorder.none,
                       ),

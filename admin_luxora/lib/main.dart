@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import 'core/admin_data_store.dart';
 import 'core/app_colors.dart';
+import 'core/app_localizations.dart';
 import 'core/theme_provider.dart';
+import 'core/language_provider.dart';
 import 'screens/splash/splash_screen.dart';
 
 void main() {
@@ -14,6 +16,7 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ChangeNotifierProvider(create: (_) => AdminDataStore()),
       ],
       child: const MyApp(),
@@ -72,10 +75,10 @@ class AppThemes {
       ),
     ),
     textTheme: const TextTheme(
-      bodyLarge: TextStyle(color: Color(0xFF141518), fontFamilyFallback: ['Arial', 'sans-serif']),
-      bodyMedium: TextStyle(color: Color(0xFF39394D), fontFamilyFallback: ['Arial', 'sans-serif']),
-      bodySmall: TextStyle(color: Color(0xFF717187), fontFamilyFallback: ['Arial', 'sans-serif']),
-      titleLarge: TextStyle(color: Color(0xFF141518), fontWeight: FontWeight.bold, fontFamilyFallback: ['Arial', 'sans-serif']),
+      bodyLarge: TextStyle(color: Color(0xFF141518), fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
+      bodyMedium: TextStyle(color: Color(0xFF39394D), fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
+      bodySmall: TextStyle(color: Color(0xFF717187), fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
+      titleLarge: TextStyle(color: Color(0xFF141518), fontWeight: FontWeight.bold, fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
     ),
     iconTheme: const IconThemeData(
       color: Color(0xFF141518),
@@ -139,10 +142,10 @@ class AppThemes {
       ),
     ),
     textTheme: const TextTheme(
-      bodyLarge: TextStyle(color: Colors.white, fontFamilyFallback: ['Arial', 'sans-serif']),
-      bodyMedium: TextStyle(color: Color(0xFFDBDBE4), fontFamilyFallback: ['Arial', 'sans-serif']),
-      bodySmall: TextStyle(color: Color(0xFFB0B3B8), fontFamilyFallback: ['Arial', 'sans-serif']),
-      titleLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamilyFallback: ['Arial', 'sans-serif']),
+      bodyLarge: TextStyle(color: Colors.white, fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
+      bodyMedium: TextStyle(color: Color(0xFFDBDBE4), fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
+      bodySmall: TextStyle(color: Color(0xFFB0B3B8), fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
+      titleLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamilyFallback: ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']),
     ),
     iconTheme: const IconThemeData(
       color: Colors.white,
@@ -156,14 +159,15 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, _) {
+    return Consumer2<ThemeProvider, LanguageProvider>(
+      builder: (context, themeProvider, languageProvider, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppThemes.light,
           darkTheme: AppThemes.dark,
           themeMode: themeProvider.themeMode,
           localizationsDelegates: const [
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
@@ -172,7 +176,14 @@ class MyApp extends StatelessWidget {
             Locale('en'), // English
             Locale('ar'), // Arabic
           ],
-          locale: const Locale('en'), // Reverted to English
+          locale: languageProvider.selectedLocale,
+          localeResolutionCallback: (deviceLocale, supportedLocales) {
+            if (deviceLocale == null) return supportedLocales.first;
+            for (final l in supportedLocales) {
+              if (l.languageCode == deviceLocale.languageCode) return l;
+            }
+            return supportedLocales.first;
+          },
           home: const SplashScreen(),
         );
       },

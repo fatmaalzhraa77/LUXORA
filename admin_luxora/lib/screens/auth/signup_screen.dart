@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/app_localizations.dart';
 import '../../core/app_colors.dart';
 import '../../core/admin_data_store.dart';
 import '../../services/auth_service.dart';
@@ -57,7 +58,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         password.isEmpty ||
         confirmPassword.isEmpty ||
         adminSecret.isEmpty) {
-      _showMessage('Please fill all required fields including Admin Secret.');
+      _showMessage(
+        AppLocalizations.of(context).translate('fillAllFieldsAdminSecret'),
+      );
       return;
     }
 
@@ -104,6 +107,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -136,50 +140,50 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
 
             const SizedBox(height: 6),
-            const Text(
-              "signup",
-              style: TextStyle(
+            Text(
+              loc.translate('signup'),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              "Create an account to get started",
-              style: TextStyle(fontSize: 14, color: Colors.grey),
+            Text(
+              loc.translate('signupSubtitle'),
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
             ),
 
             const SizedBox(height: 30),
-            const Text(
-              "Name",
-              style: TextStyle(
+            Text(
+              loc.translate('name'),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
               ),
             ),
-            _buildTextField("Full Name", controller: _nameController),
+            _buildTextField(loc.translate('fullName'), controller: _nameController),
 
             const SizedBox(height: 18),
-            const Text(
-              "Email",
-              style: TextStyle(
+            Text(
+              loc.translate('email'),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
               ),
             ),
             _buildTextField(
-              "name@gmail.com",
+              'name@gmail.com',
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
             ),
 
             const SizedBox(height: 18),
-            const Text(
-              "Nationality",
-              style: TextStyle(
+            Text(
+              loc.translate('nationality'),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
@@ -188,7 +192,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             DropdownButtonFormField<String>(
               initialValue: selectedNationality,
               decoration: InputDecoration(
-                hintText: "select a country",
+                hintText: loc.translate('selectCountry'),
                 filled: true,
                 fillColor: Colors.transparent,
                 border: OutlineInputBorder(
@@ -210,9 +214,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
 
             const SizedBox(height: 18),
-            const Text(
-              "Password",
-              style: TextStyle(
+            Text(
+              loc.translate('password'),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
@@ -220,7 +224,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             // 🔹 Pass the hide flag and a toggle callback
             _buildTextField(
-              "Password",
+              loc.translate('password'),
               controller: _passwordController,
               isPassword: true,
               obscureText: _hidePassword,
@@ -232,7 +236,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const SizedBox(height: 18),
           
             _buildTextField(
-              "Confirm Password",
+              loc.translate('confirmPassword'),
               controller: _confirmPasswordController,
               isPassword: true,
               obscureText: _hideConfirmPassword,
@@ -242,16 +246,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
 
             const SizedBox(height: 18),
-            const Text(
-              "Admin Secret",
-              style: TextStyle(
+            Text(
+              loc.translate('adminSecret'),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
               ),
             ),
             _buildTextField(
-              "Enter ADMIN_REGISTER_SECRET",
+              loc.translate('adminSecretHint'),
               controller: _adminSecretController,
               isPassword: true,
               obscureText: _hideAdminSecret,
@@ -272,9 +276,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(
-                        "Sign Up",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    : Text(
+                        loc.translate('signup'),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
               ),
             ),
@@ -283,12 +287,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text("Already have an account? "),
+                Text(loc.translate('alreadyHaveAccount')),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Text(
-                    "Login",
-                    style: TextStyle(
+                  child: Text(
+                    loc.translate('login'),
+                    style: const TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.bold,
                     ),

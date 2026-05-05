@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../widgets/app_background.dart';
+import '../../core/app_localizations.dart';
 import '../../core/app_colors.dart';
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
@@ -131,8 +132,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Gallery permission is required to pick an image.'),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).translate('galleryPermissionRequired'),
+            ),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -141,29 +144,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showPermissionDialog() {
+    final loc = AppLocalizations.of(context);
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Gallery Permission'),
-        content: const Text(
-          'We need gallery access to pick a profile image. Please enable it in the app settings.',
-        ),
+        title: Text(loc.translate('galleryPermission')),
+        content: Text(loc.translate('galleryPermissionBody')),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(loc.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () {
               openAppSettings();
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Settings'),
+            child: Text(loc.translate('openSettings')),
           ),
         ],
       ),
@@ -171,10 +173,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _save() async {
+    final loc = AppLocalizations.of(context);
     final name = nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your name.')),
+        SnackBar(content: Text(loc.translate('pleaseEnterYourName'))),
       );
       return;
     }
@@ -184,13 +187,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (p1.isNotEmpty || p2.isNotEmpty) {
       if (p1 != p2) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Passwords do not match.')),
+          SnackBar(content: Text(loc.translate('passwordsDoNotMatch'))),
         );
         return;
       }
       if (p1.length < 8) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password must be at least 8 characters.')),
+          SnackBar(content: Text(loc.translate('passwordMinLength'))),
         );
         return;
       }
@@ -215,7 +218,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         nameController.text = updated['name']?.toString() ?? name;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated.')),
+        SnackBar(content: Text(loc.translate('profileUpdated'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -230,6 +233,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
     final displayName = nameController.text.isNotEmpty
         ? nameController.text
         : (_user?['name']?.toString() ?? '');
@@ -244,10 +248,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 30),
-                  const Center(
+                  Center(
                     child: Text(
-                      'Profile',
-                      style: TextStyle(
+                      loc.translate('profile'),
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary,
@@ -315,7 +319,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 15),
                   Center(
                     child: Text(
-                      displayName.isNotEmpty ? displayName : '—',
+                      displayName.isNotEmpty ? displayName : loc.translate('emDash'),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -329,9 +333,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 40),
-                  const Text(
-                    'Edit Profile',
-                    style: TextStyle(
+                  Text(
+                    loc.translate('editProfile'),
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
@@ -342,7 +346,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: nameController,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      hintText: 'Name',
+                      hintText: loc.translate('name'),
                       filled: true,
                       fillColor: Colors.transparent,
                       border: OutlineInputBorder(
@@ -356,7 +360,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: emailController,
                     readOnly: true,
                     decoration: InputDecoration(
-                      hintText: 'Email Address',
+                      hintText: loc.translate('emailAddress'),
                       filled: true,
                       fillColor: Colors.transparent,
                       border: OutlineInputBorder(
@@ -368,7 +372,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 18),
                   InputDecorator(
                     decoration: InputDecoration(
-                      hintText: 'Nationality',
+                      hintText: loc.translate('nationality'),
                       filled: true,
                       fillColor: Colors.transparent,
                       border: OutlineInputBorder(
@@ -380,11 +384,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: DropdownButton<String?>(
                         isExpanded: true,
                         value: selectedNationality,
-                        hint: const Text('Nationality'),
+                        hint: Text(loc.translate('nationality')),
                         items: [
-                          const DropdownMenuItem<String?>(
+                          DropdownMenuItem<String?>(
                             value: null,
-                            child: Text('—'),
+                            child: Text(loc.translate('emDash')),
                           ),
                           ..._nationalityOptions.map((String nationality) {
                             return DropdownMenuItem<String?>(
@@ -406,7 +410,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: passwordController,
                     obscureText: hidePassword,
                     decoration: InputDecoration(
-                      hintText: 'New password (optional)',
+                      hintText: loc.translate('newPasswordOptional'),
                       suffixIcon: IconButton(
                         icon: Icon(
                           hidePassword ? Icons.visibility_off : Icons.visibility,
@@ -430,7 +434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: passwordConfirmController,
                     obscureText: hideConfirmPassword,
                     decoration: InputDecoration(
-                      hintText: 'Confirm new password',
+                      hintText: loc.translate('confirmNewPassword'),
                       suffixIcon: IconButton(
                         icon: Icon(
                           hideConfirmPassword
@@ -469,7 +473,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('Cancel'),
+                          child: Text(loc.translate('cancel')),
                         ),
                       ),
                       const SizedBox(width: 15),
@@ -495,7 +499,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text('Save'),
+                              : Text(loc.translate('save')),
                         ),
                       ),
                     ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_localizations.dart';
 import 'chat_screen.dart';
 import 'explore_screen.dart';
 import 'scan_screen.dart';
@@ -27,6 +28,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
     return Scaffold(
       body: screens[currentIndex],
 
@@ -42,26 +44,26 @@ class _MainScreenState extends State<MainScreen> {
         selectedItemColor: theme.colorScheme.primary,
         unselectedItemColor: theme.colorScheme.onSurfaceVariant,
 
-        items: const [
+        items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
-            label: 'Explore',
+            label: loc.translate('explore'),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.chat_bubble_outline),
-            label: 'Chat bot',
+            label: loc.translate('chatBot'),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.camera_alt_outlined),
-            label: 'Scan',
+            label: loc.translate('scan'),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.image_outlined),
-            label: 'Gallery',
+            label: loc.translate('gallery'),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings),
-            label: 'Settings',
+            label: loc.translate('settings'),
           ),
         ],
       ),

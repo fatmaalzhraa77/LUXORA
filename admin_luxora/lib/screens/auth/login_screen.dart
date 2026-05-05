@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/app_localizations.dart';
 import '../../core/app_colors.dart';
 import '../../core/admin_data_store.dart';
 import '../../services/auth_service.dart';
@@ -35,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      _showMessage('Please enter email and password.');
+      _showMessage(AppLocalizations.of(context).translate('pleaseEnterEmailAndPassword'));
       return;
     }
 
@@ -74,6 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -108,11 +110,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
             const SizedBox(height: 30),
 
-            const Align(
-              alignment: Alignment.centerLeft,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
-                "Welcome!",
-                style: TextStyle(
+                loc.translate('welcome'),
+                style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
@@ -124,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
             // 🔹 Email — fixed: added fill + border to match password field
             _buildField(
-              hint: "Email Address",
+              hint: loc.translate('emailAddress'),
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
             ),
@@ -133,7 +135,7 @@ const SizedBox(height: 20),
 
 // 4. Password field with working toggle
 _buildField(
-  hint: "Password",
+  hint: loc.translate('password'),
   controller: _passwordController,
   obscure: _obscurePassword,
   suffix: IconButton(
@@ -152,7 +154,7 @@ _buildField(
             const SizedBox(height: 10),
 
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: GestureDetector(
                 onTap: () {
                   Navigator.push(
@@ -162,9 +164,9 @@ _buildField(
                     ),
                   );
                 },
-                child: const Text(
-                  "Forgot Password?",
-                  style: TextStyle(
+                child: Text(
+                  loc.translate('forgotPassword'),
+                  style: const TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
@@ -186,9 +188,9 @@ _buildField(
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(
-                        "Login",
-                        style: TextStyle(
+                    : Text(
+                        loc.translate('login'),
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -202,7 +204,7 @@ _buildField(
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text("Not a member? "),
+                Text(loc.translate('notAMember')),
                 GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -212,9 +214,9 @@ _buildField(
                       ),
                     );
                   },
-                  child: const Text(
-                    "Register now",
-                    style: TextStyle(
+                  child: Text(
+                    loc.translate('registerNow'),
+                    style: const TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.bold,
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_localizations.dart';
 import '../../core/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_background.dart';
@@ -25,7 +26,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _sendCode() async {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      _showMessage('Please enter your email.');
+      _showMessage(AppLocalizations.of(context).translate('pleaseEnterEmail'));
       return;
     }
 
@@ -33,7 +34,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await _authService.forgotPassword(email);
       if (!mounted) return;
-      _showMessage('Reset code sent to your email.');
+      _showMessage(AppLocalizations.of(context).translate('resetCodeSent'));
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -57,6 +58,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -67,9 +69,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             icon: const Icon(Icons.arrow_back, color: AppColors.primary),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            "Forgot Password",
-            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+          title: Text(
+            loc.translate('forgotPasswordTitle'),
+            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
           ),
         ),
         body: SingleChildScrollView(
@@ -77,14 +79,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: Column(
             children: [
               const SizedBox(height: 40),
-              const Text(
-                "Enter your admin email address and we'll send you a 6-digit code to reset your password.",
-                style: TextStyle(fontSize: 16, color: Colors.grey),
+              Text(
+                loc.translate('forgotPasswordBody'),
+                style: const TextStyle(fontSize: 16, color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 40),
               _buildField(
-                hint: "Email Address",
+                hint: loc.translate('emailAddress'),
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
               ),
@@ -100,9 +102,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(
-                          "Send Code",
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      : Text(
+                          loc.translate('sendCode'),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                 ),
               ),

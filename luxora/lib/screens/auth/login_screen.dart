@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_localizations.dart';
 import '../home/main_screen.dart';
 import '../../core/app_colors.dart';
 import '../../services/auth_service.dart';
@@ -29,11 +30,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    final loc = AppLocalizations.of(context);
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      _showMessage('Please enter email and password.');
+      _showMessage(loc.translate('pleaseEnterEmailAndPassword'));
       return;
     }
 
@@ -71,6 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -100,10 +103,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
             const SizedBox(height: 30),
 
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                "Welcome!",
+                loc.translate('welcome'),
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -115,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 40),
 
             _buildField(
-              hint: "Email Address",
+              hint: loc.translate('emailAddress'),
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
             ),
@@ -123,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 20),
 
             _buildField(
-              hint: "Password",
+              hint: loc.translate('password'),
               controller: _passwordController,
               obscure: _obscurePassword,
               suffix: IconButton(
@@ -152,8 +155,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   );
                 },
-                child: const Text(
-                  "Forgot Password?",
+                child: Text(
+                  loc.translate('forgotPassword'),
                   style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
@@ -175,8 +178,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(
-                        "Login",
+                    : Text(
+                        loc.translate('login'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -190,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text("Not a member? "),
+                Text(loc.translate('notAMember')),
                 GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -200,8 +203,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     );
                   },
-                  child: const Text(
-                    "Register now",
+                  child: Text(
+                    loc.translate('registerNow'),
                     style: TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.bold,

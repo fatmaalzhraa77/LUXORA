@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
+import '../../core/app_localizations.dart';
 import '../../core/api_config.dart';
 import '../auth/login_screen.dart';
 import '../profile/profile_screen.dart';
@@ -60,7 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     if (!context.mounted) return;
     messenger.showSnackBar(
-      const SnackBar(content: Text('Logged out')),
+      SnackBar(content: Text(AppLocalizations.of(context).translate('loggedOut'))),
     );
     Navigator.pushAndRemoveUntil(
       context,
@@ -73,6 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final themeProvider = context.watch<ThemeProvider>();
+    final loc = AppLocalizations.of(context);
 
     final name = _user?['name']?.toString() ?? '';
     final email = _user?['email']?.toString() ?? '';
@@ -88,8 +90,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-            const Text(
-              'Settings',
+            Text(
+              loc.translate('settings'),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
@@ -139,7 +141,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 10),
             if (!_loading) ...[
               Text(
-                name.isNotEmpty ? name : '—',
+                name.isNotEmpty ? name : loc.translate('emDash'),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -162,7 +164,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      role == 'admin' ? 'Administrator' : role,
+                      role == 'admin' ? loc.translate('administrator') : role,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w600,
@@ -174,7 +176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 40),
             _item(
               Icons.language,
-              'Language',
+              loc.translate('language'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -186,7 +188,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             _item(
               Icons.person_outline,
-              'Profile',
+              loc.translate('profile'),
               onTap: () async {
                 await Navigator.push<void>(
                   context,
@@ -202,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Icons.dark_mode_outlined,
                 color: AppColors.primary,
               ),
-              title: const Text('Appearance'),
+              title: Text(loc.translate('appearance')),
               trailing: Switch(
                 value: themeProvider.themeMode == ThemeMode.dark,
                 onChanged: (value) {
@@ -214,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             _item(
               Icons.logout,
-              'Log out',
+              loc.translate('logout'),
               onTap: () => _logout(context),
             ),
             SizedBox(

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
+import '../../core/app_localizations.dart';
 import 'translation_screen.dart'; // ← separate file now
 import 'landmark_recognition_screen.dart';
 
@@ -22,6 +23,7 @@ class _ScanScreenState extends State<ScanScreen> {
   ScanMode _selectedMode = ScanMode.translate;
 
   Future<void> _pickFromCamera() async {
+    final loc = AppLocalizations.of(context);
     // Check permission status
     var status = await Permission.camera.status;
 
@@ -51,8 +53,8 @@ class _ScanScreenState extends State<ScanScreen> {
       // User still denied or something went wrong
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Camera permission is required to scan.'),
+          SnackBar(
+            content: Text(loc.translate('cameraPermissionRequired')),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -61,18 +63,19 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   void _showPermissionDialog() {
+    final loc = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Camera Permission'),
-        content: const Text(
-          'We need camera access to scan and translate text or recognize landmarks. Please enable it in the app settings.',
+        title: Text(loc.translate('cameraPermission')),
+        content: Text(
+          loc.translate('cameraPermissionDescription'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(loc.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () {
@@ -83,7 +86,7 @@ class _ScanScreenState extends State<ScanScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Settings'),
+            child: Text(loc.translate('settings')),
           ),
         ],
       ),
@@ -111,6 +114,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   // ── Bottom sheet ─────────────────────────────────────────────
   void _showPickerSheet() {
+    final loc = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -131,8 +135,8 @@ class _ScanScreenState extends State<ScanScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Select Image Source',
+            Text(
+              loc.translate('selectImageSource'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -142,10 +146,10 @@ class _ScanScreenState extends State<ScanScreen> {
             const SizedBox(height: 24),
             _sheetOption(
               icon: Icons.camera_alt_rounded,
-              label: 'Take a Photo',
+              label: loc.translate('takeAPhoto'),
               subtitle: _selectedMode == ScanMode.translate
-                  ? 'Open camera to scan text'
-                  : 'Open camera to detect landmarks',
+                  ? loc.translate('openCameraToScanText')
+                  : loc.translate('openCameraToDetectLandmarks'),
               onTap: () {
                 Navigator.pop(context);
                 _pickFromCamera();
@@ -154,10 +158,10 @@ class _ScanScreenState extends State<ScanScreen> {
             const SizedBox(height: 16),
             _sheetOption(
               icon: Icons.photo_library_rounded,
-              label: 'Choose from Gallery',
+              label: loc.translate('chooseFromGallery'),
               subtitle: _selectedMode == ScanMode.translate
-                  ? 'Pick text image for translation'
-                  : 'Pick landmark image for recognition',
+                  ? loc.translate('pickTextImageForTranslation')
+                  : loc.translate('pickLandmarkImageForRecognition'),
               onTap: () {
                 Navigator.pop(context);
                 _pickFromGallery();
@@ -226,6 +230,7 @@ class _ScanScreenState extends State<ScanScreen> {
   // ── Build ────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -234,10 +239,10 @@ class _ScanScreenState extends State<ScanScreen> {
           child: Column(
             children: [
               const SizedBox(height: 36),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Scan',
+                  loc.translate('scan'),
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
@@ -249,7 +254,7 @@ class _ScanScreenState extends State<ScanScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Choose mode, then take a photo or pick from gallery',
+                  loc.translate('chooseModeThenTake'),
                   style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
                 ),
               ),
@@ -258,8 +263,8 @@ class _ScanScreenState extends State<ScanScreen> {
                 children: [
                   Expanded(
                     child: _modeOption(
-                      title: 'Translate',
-                      subtitle: 'Ancient text translation',
+                      title: loc.translate('translate'),
+                      subtitle: loc.translate('ancientTextTranslation'),
                       icon: Icons.translate_rounded,
                       mode: ScanMode.translate,
                     ),
@@ -267,8 +272,8 @@ class _ScanScreenState extends State<ScanScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _modeOption(
-                      title: 'Landmark',
-                      subtitle: 'Landmark recognition',
+                      title: loc.translate('landmark'),
+                      subtitle: loc.translate('landmarkRecognition'),
                       icon: Icons.account_balance_rounded,
                       mode: ScanMode.landmark,
                     ),
@@ -304,7 +309,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'Tap to select an image',
+                              loc.translate('tapToSelectImage'),
                               style: TextStyle(
                                 fontSize: 15,
                                 color: Colors.grey.shade500,
@@ -321,8 +326,8 @@ class _ScanScreenState extends State<ScanScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _pickFromCamera,
                   icon: const Icon(Icons.camera_alt_rounded),
-                  label: const Text(
-                    'Open Camera',
+                  label: Text(
+                    loc.translate('openCamera'),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -338,7 +343,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     color: AppColors.primary,
                   ),
                   label: Text(
-                    'Choose from Gallery',
+                    loc.translate('chooseFromGallery'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

@@ -6,6 +6,7 @@ import '../../core/auth_storage.dart';
 import '../../core/admin_data_store.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
+import '../../core/app_localizations.dart';
 import '../auth/login_screen.dart';
 import '../home/main_screen.dart';
 import '../../services/auth_service.dart';
@@ -58,6 +59,7 @@ class _SplashScreenState extends State<SplashScreen> {
     } catch (e) {
       if (!mounted) return;
       await AuthStorage.clearToken();
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const LoginScreen()),
@@ -67,6 +69,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: Center(
         child: Column(
@@ -92,9 +95,9 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Let The Ancient Walls Speak',
-              style: TextStyle(
+            Text(
+              loc.translate('splashTagline'),
+              style: const TextStyle(
                 fontSize: 16,
                 color: AppColors.primary,
                 letterSpacing: 2,
@@ -102,7 +105,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Admin',
+              loc.translate('adminPanel'),
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.primary.withValues(alpha: 0.85),

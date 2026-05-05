@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/api_config.dart';
+import '../../core/app_localizations.dart';
 import '../../core/admin_data_store.dart';
 import '../../widgets/app_background.dart';
 import 'details_screen.dart';
@@ -44,6 +45,7 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final modalLoc = AppLocalizations.of(ctx);
             return Padding(
               padding: EdgeInsets.only(
                 left: 20,
@@ -57,18 +59,20 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      isNew ? 'Add landmark' : 'Edit landmark',
+                      isNew
+                          ? modalLoc.translate('addLandmark')
+                          : modalLoc.translate('editLandmark'),
                       style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: 'Name'),
+                      decoration: InputDecoration(labelText: modalLoc.translate('name')),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: descCtrl,
-                      decoration: const InputDecoration(labelText: 'Description'),
+                      decoration: InputDecoration(labelText: modalLoc.translate('description')),
                       maxLines: 3,
                     ),
                     const SizedBox(height: 12),
@@ -77,9 +81,9 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                         Expanded(
                           child: TextField(
                             controller: latCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Latitude',
-                              hintText: '-90 to 90',
+                            decoration: InputDecoration(
+                              labelText: modalLoc.translate('latitude'),
+                              hintText: modalLoc.translate('latHint'),
                             ),
                             keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                           ),
@@ -88,9 +92,9 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                         Expanded(
                           child: TextField(
                             controller: lngCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Longitude',
-                              hintText: '-180 to 180',
+                            decoration: InputDecoration(
+                              labelText: modalLoc.translate('longitude'),
+                              hintText: modalLoc.translate('lngHint'),
                             ),
                             keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                           ),
@@ -98,9 +102,9 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Landmark Image',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    Text(
+                      modalLoc.translate('landmarkImage'),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     if (selectedFile != null)
@@ -129,19 +133,19 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                         ],
                       )
                     else ...[
-                      if (!isNew && existing?.photoUrl != null && existing!.photoUrl.isNotEmpty)
+                      if (existing != null && existing.photoUrl.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: _LandmarkImage(url: existing!.photoUrl, height: 120),
+                            child: _LandmarkImage(url: existing.photoUrl, height: 120),
                           ),
                         ),
                       TextField(
                         controller: photoCtrl,
                         decoration: InputDecoration(
-                          labelText: 'Photo URL',
-                          hintText: 'https://...',
+                          labelText: modalLoc.translate('photoUrl'),
+                          hintText: modalLoc.translate('httpsHint'),
                           suffixIcon: IconButton(
                             onPressed: () async {
                               final picker = ImagePicker();
@@ -154,7 +158,7 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                               }
                             },
                             icon: const Icon(Icons.add_photo_alternate_outlined),
-                            tooltip: 'Pick from device',
+                            tooltip: modalLoc.translate('pickFromDevice'),
                           ),
                         ),
                         keyboardType: TextInputType.url,
@@ -170,24 +174,24 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                         final lngText = lngCtrl.text.trim();
 
                         if (name.isEmpty) {
-                          _showToast(ctx, 'Name is required');
+                          _showToast(ctx, modalLoc.translate('nameRequired'));
                           return;
                         }
 
                         final lat = double.tryParse(latText);
                         if (lat == null || lat < -90 || lat > 90) {
-                          _showToast(ctx, 'Latitude must be between -90 and 90');
+                          _showToast(ctx, modalLoc.translate('latitudeRange'));
                           return;
                         }
 
                         final lng = double.tryParse(lngText);
                         if (lng == null || lng < -180 || lng > 180) {
-                          _showToast(ctx, 'Longitude must be between -180 and 180');
+                          _showToast(ctx, modalLoc.translate('longitudeRange'));
                           return;
                         }
 
                         if (photo.isEmpty && selectedFile == null) {
-                          _showToast(ctx, 'Please provide a Photo URL or pick an image');
+                          _showToast(ctx, modalLoc.translate('photoRequired'));
                           return;
                         }
 
@@ -228,7 +232,11 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                         }
                         Navigator.pop(ctx);
                       },
-                      child: Text(isNew ? 'Add landmark' : 'Save changes'),
+                      child: Text(
+                        isNew
+                            ? modalLoc.translate('addLandmark')
+                            : modalLoc.translate('saveChanges'),
+                      ),
                     ),
                   ],
                 ),
@@ -247,14 +255,23 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
   }
 
   Future<void> _confirmDelete(BuildContext context, Landmark lm) async {
+    final loc = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete landmark'),
-        content: Text('Remove "${lm.name}"?'),
+        title: Text(loc.translate('deleteLandmark')),
+        content: Text(
+          loc.translateWith('removeLandmarkConfirm', {'name': lm.name}),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(loc.translate('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(loc.translate('delete')),
+          ),
         ],
       ),
     );
@@ -294,6 +311,7 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
     final screenHeight = MediaQuery.of(context).size.height;
 
     return AppBackground(
@@ -340,14 +358,14 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Landmarks',
+                                  loc.translate('landmarks'),
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
                               Text(
-                                'Add',
+                                loc.translate('addShort'),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.primary,
                                   fontWeight: FontWeight.w500,
@@ -356,7 +374,7 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                               IconButton(
                                 onPressed: () => _showLandmarkEditor(context, null),
                                 icon: Icon(Icons.add_location_alt_outlined, color: theme.colorScheme.primary),
-                                tooltip: 'Add landmark',
+                                tooltip: loc.translate('addLandmark'),
                               ),
                             ],
                           ),
@@ -366,7 +384,7 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                               padding: const EdgeInsets.only(top: 24),
                               child: Center(
                                 child: Text(
-                                  'No landmarks yet. Tap Add to create one.',
+                                  loc.translate('noLandmarksEmpty'),
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
@@ -513,7 +531,7 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                           icon: Icon(Icons.edit_outlined, size: 18, color: theme.colorScheme.primary),
                           onPressed: onEdit,
-                          tooltip: 'Edit',
+                          tooltip: AppLocalizations.of(context).translate('edit'),
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -527,7 +545,7 @@ class _LandmarksAdminScreenState extends State<LandmarksAdminScreen> {
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                           icon: Icon(Icons.delete_outline, size: 20, color: theme.colorScheme.error),
                           onPressed: onDelete,
-                          tooltip: 'Delete',
+                          tooltip: AppLocalizations.of(context).translate('delete'),
                         ),
                       ),
                     ],

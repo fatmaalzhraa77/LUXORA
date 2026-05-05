@@ -6,6 +6,7 @@ import 'dart:io';
 import '../../core/api_media_url.dart';
 import '../../core/auth_storage.dart';
 import '../../core/local_profile_avatar_cache.dart';
+import '../../core/app_localizations.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
 import '../auth/login_screen.dart';
@@ -144,6 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
+    final loc = AppLocalizations.of(context);
 
     return AppBackground(
       overlayColor: Theme.of(context).brightness == Brightness.dark
@@ -156,8 +158,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               const SizedBox(height: 20),
 
-              const Text(
-                "Settings",
+              Text(
+                loc.translate('settings'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -217,7 +219,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 40),
 
               /// ❤️ Favourite List
-              _item(Icons.favorite_border, "Favourite List", onTap: () {
+              _item(Icons.favorite_border, loc.translate('favouriteList'), onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const FavoriteListScreen()),
@@ -225,7 +227,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               }),
 
               /// 🌍 Language
-              _item(Icons.language, "Language", onTap: () {
+              _item(Icons.language, loc.translate('language'), onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const LanguagesScreen()),
@@ -233,7 +235,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               }),
 
               /// 👤 Profile — reload avatar when returning
-              _item(Icons.person_outline, "Profile", onTap: () {
+              _item(Icons.person_outline, loc.translate('profile'), onTap: () {
                 AgentDebugLog.log(
                   runId: 'pre-fix',
                   hypothesisId: 'D',
@@ -253,7 +255,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               /// 🌙 Appearance
               ListTile(
                 leading: const Icon(Icons.dark_mode_outlined, color: AppColors.primary),
-                title: const Text("Appearance"),
+                title: Text(loc.translate('appearance')),
                 trailing: Switch(
                   value: themeProvider.themeMode == ThemeMode.dark,
                   onChanged: (value) {
@@ -265,7 +267,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
 
               /// 🚪 Logout
-              _item(Icons.logout, "Log out", onTap: () => _logout(context)),
+              _item(Icons.logout, loc.translate('logout'), onTap: () => _logout(context)),
             ],
           ),
         ),

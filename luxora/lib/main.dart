@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_colors.dart';
+import 'core/app_localizations.dart';
 import 'core/session_navigation.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/home/favorites.dart'; // ✅ مهم
@@ -153,8 +154,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, _) {
+    return Consumer2<ThemeProvider, LanguageProvider>(
+      builder: (context, themeProvider, languageProvider, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           navigatorKey: SessionNavigation.navigatorKey,
@@ -162,6 +163,7 @@ class MyApp extends StatelessWidget {
           darkTheme: AppThemes.dark,
           themeMode: themeProvider.themeMode,
           localizationsDelegates: const [
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
@@ -170,7 +172,7 @@ class MyApp extends StatelessWidget {
             Locale('en'), // English
             Locale('ar'), // Arabic
           ],
-          locale: const Locale('en'), // Reverted to English
+          locale: languageProvider.selectedLocale,
           home: const SplashScreen(),
         );
       },

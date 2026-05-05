@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_localizations.dart';
 import '../../core/auth_storage.dart';
 import '../../core/api_media_url.dart';
 import '../../models/landmark.dart';
@@ -17,19 +18,21 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final ApiService _apiService = ApiService();
-  late final Future<List<Place>> _placesFuture;
+  Future<List<Place>>? _placesFuture;
 
   @override
-  void initState() {
-    super.initState();
-    _placesFuture = _fetchLandmarks();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_placesFuture == null) {
+      _placesFuture = _fetchLandmarks(AppLocalizations.of(context));
+    }
   }
 
   /// GET /api/landmarks — matches [routes/api.php] + Node `api.get('/landmarks')`.
-  Future<List<Place>> _fetchLandmarks() async {
+  Future<List<Place>> _fetchLandmarks(AppLocalizations loc) async {
     final token = await AuthStorage.getToken();
     if (token == null || token.isEmpty) {
-      throw Exception('Please login first.');
+      throw Exception(loc.translate('pleaseLoginFirst'));
     }
     final response = await _apiService.getLandmarks();
     if (!response.isSuccess) {
@@ -38,20 +41,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
       );
     }
     final list = response.data ?? [];
-    return list.map(_mapLandmarkToPlace).toList(growable: false);
+    return list.map((item) => _mapLandmarkToPlace(item, loc)).toList(growable: false);
   }
 
-  Place _mapLandmarkToPlace(Landmark item) {
+  Place _mapLandmarkToPlace(Landmark item, AppLocalizations loc) {
     final resolved = ApiMediaUrl.resolve(item.imageUrl);
     final hasRemote = resolved != null && resolved.isNotEmpty;
     return Place(
       id: item.id,
       title: item.name,
-      subtitle: item.location ?? 'Unknown location',
+      subtitle: item.location ?? loc.translate('unknownLocation'),
       image: hasRemote ? resolved : 'assets/images/logo_trans.png',
       lat: item.latitude ?? 24.0889,
       lng: item.longitude ?? 32.8998,
-      about: item.description ?? 'No description available.',
+      about: item.description ?? loc.translate('noDescriptionAvailable'),
       isAssetImage: !hasRemote,
     );
   }
@@ -59,6 +62,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
+    final loc = AppLocalizations.of(context);
 
     return AppBackground(
       child: SafeArea(
@@ -96,7 +100,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   }
                   final places = snapshot.data ?? [];
                   if (places.isEmpty) {
-                    return const Center(child: Text('No landmarks yet'));
+                    return Center(child: Text(loc.translate('noLandmarksYet')));
                   }
                   return SingleChildScrollView(
                     child: Padding(
@@ -111,7 +115,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ),
                           ),
                           const SizedBox(height: 20),
-                          sectionHeader(context, 'Landmarks'),
+                          sectionHeader(context, loc.translate('landmarks'), loc),
                           const SizedBox(height: 14),
                           GridView.builder(
                             shrinkWrap: true,
@@ -221,7 +225,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 }
 
-Widget sectionHeader(BuildContext context, String title) {
+Widget sectionHeader(BuildContext context, String title, AppLocalizations loc) {
   final theme = Theme.of(context);
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -233,7 +237,7 @@ Widget sectionHeader(BuildContext context, String title) {
         ),
       ),
       Text(
-        'See more',
+        loc.translate('seeMore'),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.primary,
           fontWeight: FontWeight.w500,

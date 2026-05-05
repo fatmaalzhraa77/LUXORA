@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/admin_data_store.dart';
+import '../../core/app_localizations.dart';
 import '../../core/app_colors.dart';
 import '../../widgets/app_background.dart';
 
@@ -31,14 +32,23 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
   }
 
   Future<void> _confirmDelete(BuildContext context, AdminUser user) async {
+    final loc = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete user'),
-        content: Text('Remove ${user.name} permanently?'),
+        title: Text(loc.translate('deleteUser')),
+        content: Text(
+          loc.translateWith('removeUserPermanently', {'name': user.name}),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(loc.translate('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(loc.translate('delete')),
+          ),
         ],
       ),
     );
@@ -55,6 +65,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
   }
 
   void _showAddUserSheet(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final nameCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
 
@@ -74,18 +85,18 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Add user',
+                loc.translate('addUser'),
                 style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: loc.translate('name')),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: emailCtrl,
-                decoration: const InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(labelText: loc.translate('email')),
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 20),
@@ -98,7 +109,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                   // If needed, we'll add an endpoint in Laravel and wire it here.
                   Navigator.pop(ctx);
                 },
-                child: const Text('Add'),
+                child: Text(loc.translate('add')),
               ),
             ],
           ),
@@ -110,6 +121,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: SafeArea(
         child: Column(
@@ -120,7 +132,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
               child: Row(
                 children: [
                   Text(
-                    'Users',
+                    loc.translate('users'),
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
@@ -130,7 +142,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                   IconButton.filledTonal(
                     onPressed: () => _showAddUserSheet(context),
                     icon: const Icon(Icons.person_add_outlined),
-                    tooltip: 'Add user',
+                    tooltip: loc.translate('addUser'),
                   ),
                 ],
               ),
@@ -139,9 +151,9 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
                 controller: _search,
-                decoration: const InputDecoration(
-                  hintText: 'Search by name or email',
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  hintText: loc.translate('searchUsersHint'),
+                  prefixIcon: const Icon(Icons.search),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -168,7 +180,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                   if (list.isEmpty) {
                     return Center(
                       child: Text(
-                        'No users match your search.',
+                        loc.translate('noUsersMatchSearch'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -195,7 +207,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                               Text(u.email),
                               if (u.blocked)
                                 Text(
-                                  'Blocked',
+                                  loc.translate('blocked'),
                                   style: TextStyle(
                                     color: theme.colorScheme.error,
                                     fontWeight: FontWeight.w600,
@@ -213,7 +225,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                                     Icons.task_alt,
                                     color: theme.colorScheme.primary,
                                   ),
-                                  tooltip: 'Unblock',
+                                  tooltip: loc.translate('unblock'),
                                   onPressed: () async {
                                     try {
                                       await store.setUserBlocked(u, false);
@@ -235,7 +247,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                                     Icons.block,
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
-                                  tooltip: 'Block',
+                                  tooltip: loc.translate('block'),
                                   onPressed: () async {
                                     try {
                                       await store.setUserBlocked(u, true);
@@ -256,7 +268,7 @@ class _UsersAdminScreenState extends State<UsersAdminScreen> {
                                   Icons.delete_outline,
                                   color: theme.colorScheme.error,
                                 ),
-                                tooltip: 'Delete',
+                                tooltip: loc.translate('delete'),
                                 onPressed: () => _confirmDelete(context, u),
                               ),
                             ],

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
+import '../../core/app_localizations.dart';
+import '../../core/language_provider.dart';
 
 class LanguagesScreen extends StatefulWidget {
   const LanguagesScreen({super.key});
@@ -10,40 +13,13 @@ class LanguagesScreen extends StatefulWidget {
 }
 
 class _LanguagesScreenState extends State<LanguagesScreen> {
-  String selectedLanguage = "English"; // اللغة المختارة افتراضياً
-  List<String> languages = [
-    "English",
-    "Arabic",
-    "French",
-    "Spanish",
-    "German",
-    "Italian",
-    "Chinese",
-    "Japanese",
-    "Russian",
-    "Portuguese",
-    "Hindi",
-  ];
-
-  List<String> filteredLanguages = [];
-
-  @override
-  void initState() {
-    super.initState();
-    filteredLanguages = languages;
-  }
-
-  void _filterLanguages(String query) {
-    setState(() {
-      filteredLanguages = languages
-          .where((lang) => lang.toLowerCase().contains(query.toLowerCase()))
-          .toList();
-    });
-  }
+  static const List<String> _languageCodes = ['en', 'ar'];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final languageProvider = context.watch<LanguageProvider>();
+    final loc = AppLocalizations.of(context);
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
@@ -63,7 +39,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        'Language',
+                        loc.translate('language'),
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary,
@@ -72,39 +48,28 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-
-                // Search bar
-                TextField(
-                  onChanged: _filterLanguages,
-                  decoration: InputDecoration(
-                    hintText: "Search",
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: theme.colorScheme.outline),
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 20),
 
                 // Languages list
                 Expanded(
                   child: ListView.separated(
-                    itemCount: filteredLanguages.length,
+                    itemCount: _languageCodes.length,
                     separatorBuilder: (context, index) =>
                         Divider(height: 1, color: theme.dividerColor),
                     itemBuilder: (context, index) {
-                      String lang = filteredLanguages[index];
+                      final code = _languageCodes[index];
+                      final label = code == 'en'
+                          ? loc.translate('languageEnglish')
+                          : loc.translate('languageArabic');
                       return ListTile(
-                        title: Text(lang),
-                        trailing: selectedLanguage == lang
-                            ? const Icon(Icons.check, color: AppColors.primary)
-                            : null,
-                        onTap: () {
-                          setState(() {
-                            selectedLanguage = lang;
-                          });
+                        title: Text(label),
+                        trailing:
+                            languageProvider.selectedLocale.languageCode == code
+                                ? const Icon(Icons.check,
+                                    color: AppColors.primary)
+                                : null,
+                        onTap: () async {
+                          await languageProvider.setLocale(Locale(code));
                         },
                       );
                     },

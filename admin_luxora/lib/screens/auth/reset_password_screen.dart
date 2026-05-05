@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_localizations.dart';
 import '../../core/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_background.dart';
@@ -33,13 +34,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final password = _passwordController.text;
     final confirmPassword = _confirmPasswordController.text;
 
+    final loc = AppLocalizations.of(context);
     if (code.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      _showMessage('Please fill all fields.');
+      _showMessage(loc.translate('fillAllFields'));
       return;
     }
 
     if (password != confirmPassword) {
-      _showMessage('Passwords do not match.');
+      _showMessage(loc.translate('passwordsDoNotMatch'));
       return;
     }
 
@@ -52,7 +54,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         passwordConfirmation: confirmPassword,
       );
       if (!mounted) return;
-      _showMessage('Password reset successfully. You can now login.');
+      _showMessage(AppLocalizations.of(context).translate('resetPasswordSuccess'));
       Navigator.popUntil(context, (route) => route.isFirst);
     } catch (e) {
       _showMessage(e.toString().replaceFirst('Exception: ', ''));
@@ -71,6 +73,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -81,9 +84,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             icon: const Icon(Icons.arrow_back, color: AppColors.primary),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            "Reset Password",
-            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+          title: Text(
+            loc.translate('resetPassword'),
+            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
           ),
         ),
         body: SingleChildScrollView(
@@ -92,19 +95,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             children: [
               const SizedBox(height: 20),
               Text(
-                "Resetting password for ${widget.email}",
+                loc.translateWith('resettingPasswordFor', {'email': widget.email}),
                 style: const TextStyle(fontSize: 14, color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 30),
               _buildField(
-                hint: "6-digit Code",
+                hint: loc.translate('digitCodeHint'),
                 controller: _codeController,
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 20),
               _buildField(
-                hint: "New Password",
+                hint: loc.translate('newPassword'),
                 controller: _passwordController,
                 obscure: _obscurePassword,
                 suffix: IconButton(
@@ -117,7 +120,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               ),
               const SizedBox(height: 20),
               _buildField(
-                hint: "Confirm Password",
+                hint: loc.translate('confirmPassword'),
                 controller: _confirmPasswordController,
                 obscure: _obscurePassword,
               ),
@@ -133,9 +136,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(
-                          "Reset Password",
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      : Text(
+                          loc.translate('resetPassword'),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_localizations.dart';
 import 'dashboard_screen.dart';
 import '../../core/admin_data_store.dart';
 import 'landmarks_admin_screen.dart';
@@ -32,6 +33,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
     final isAdmin = context.watch<AdminDataStore>().isCurrentUserAdmin;
 
     if (!isAdmin) {
@@ -50,26 +52,26 @@ class _MainScreenState extends State<MainScreen> {
       const SettingsScreen(),
     ];
 
-    List<BottomNavigationBarItem> navItems = const [
+    final navItems = [
       BottomNavigationBarItem(
-        icon: Icon(Icons.dashboard_outlined),
-        activeIcon: Icon(Icons.dashboard),
-        label: 'Dashboard',
+        icon: const Icon(Icons.dashboard_outlined),
+        activeIcon: const Icon(Icons.dashboard),
+        label: loc.translate('dashboard'),
       ),
       BottomNavigationBarItem(
-        icon: Icon(Icons.people_outline),
-        activeIcon: Icon(Icons.people),
-        label: 'Users',
+        icon: const Icon(Icons.people_outline),
+        activeIcon: const Icon(Icons.people),
+        label: loc.translate('users'),
       ),
       BottomNavigationBarItem(
-        icon: Icon(Icons.place_outlined),
-        activeIcon: Icon(Icons.place),
-        label: 'Landmarks',
+        icon: const Icon(Icons.place_outlined),
+        activeIcon: const Icon(Icons.place),
+        label: loc.translate('landmarks'),
       ),
       BottomNavigationBarItem(
-        icon: Icon(Icons.settings_outlined),
-        activeIcon: Icon(Icons.settings),
-        label: 'Settings',
+        icon: const Icon(Icons.settings_outlined),
+        activeIcon: const Icon(Icons.settings),
+        label: loc.translate('settings'),
       ),
     ];
 

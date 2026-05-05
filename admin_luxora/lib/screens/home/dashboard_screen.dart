@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/admin_data_store.dart';
+import '../../core/app_localizations.dart';
 import '../../core/app_colors.dart';
 import '../../widgets/app_background.dart';
 import 'landmarks_admin_screen.dart';
@@ -20,6 +21,7 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: SafeArea(
         child: Consumer<AdminDataStore>(
@@ -32,7 +34,7 @@ class DashboardScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dashboard',
+                    loc.translate('dashboard'),
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
@@ -40,7 +42,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Overview of your Luxora admin data',
+                    loc.translate('dashboardOverview'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -51,7 +53,7 @@ class DashboardScreen extends StatelessWidget {
                       Expanded(
                         child: _StatCard(
                           icon: Icons.dashboard_outlined,
-                          label: 'Users',
+                          label: loc.translate('users'),
                           value: '${store.userCount}',
                           color: theme.colorScheme.primaryContainer,
                         ),
@@ -60,7 +62,7 @@ class DashboardScreen extends StatelessWidget {
                       Expanded(
                         child: _StatCard(
                           icon: Icons.place_outlined,
-                          label: 'Landmarks',
+                          label: loc.translate('landmarks'),
                           value: '${store.landmarkCount}',
                           color: theme.colorScheme.secondaryContainer,
                         ),
@@ -69,7 +71,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
                   Text(
-                    'Recent users',
+                    loc.translate('recentUsers'),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -77,7 +79,7 @@ class DashboardScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   if (store.recentUsers.isEmpty)
                     Text(
-                      'No users yet.',
+                      loc.translate('noUsersYet'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -102,7 +104,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   const SizedBox(height: 24),
                   Text(
-                    'Quick actions',
+                    loc.translate('quickActions'),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -125,7 +127,7 @@ class DashboardScreen extends StatelessWidget {
                             }
                           },
                           icon: const Icon(Icons.edit_outlined),
-                          label: const Text('Edit users'),
+                          label: Text(loc.translate('editUsers')),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -144,7 +146,7 @@ class DashboardScreen extends StatelessWidget {
                             }
                           },
                           icon: const Icon(Icons.edit_location_alt_outlined),
-                          label: const Text('Edit landmarks'),
+                          label: Text(loc.translate('editLandmarks')),
                         ),
                       ),
                     ],

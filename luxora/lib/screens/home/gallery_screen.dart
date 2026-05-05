@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/app_localizations.dart';
 import '../../widgets/app_background.dart';
 import '../../core/agent_debug_log.dart';
 import 'gallery_store.dart';
@@ -30,14 +31,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return AppBackground(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           children: [
             const SizedBox(height: 10),
-            const Text(
-              'Gallery',
+            Text(
+              loc.translate('gallery'),
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w600,
@@ -60,9 +62,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   // #endregion
 
                   if (entries.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Text(
-                        'No scans yet',
+                        loc.translate('noScansYet'),
                         textAlign: TextAlign.center,
                       ),
                     );

@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/api_config.dart';
+import '../../core/app_localizations.dart';
 import '../../core/admin_data_store.dart';
 
 class DetailsPage extends StatefulWidget {
@@ -42,6 +43,7 @@ class _DetailsPageState extends State<DetailsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context);
     final LatLng location = LatLng(widget.lat, widget.lng);
 
     return Scaffold(
@@ -151,7 +153,7 @@ class _DetailsPageState extends State<DetailsPage> {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'ABOUT',
+                    loc.translate('about'),
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.primary,
@@ -164,7 +166,7 @@ class _DetailsPageState extends State<DetailsPage> {
                       physics: const BouncingScrollPhysics(),
                       child: Text(
                         widget.about.isEmpty
-                            ? 'No description provided.'
+                            ? loc.translate('noDescriptionProvided')
                             : widget.about,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           height: 1.6,
