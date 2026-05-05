@@ -4,6 +4,78 @@ import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
 import '../../services/api_service.dart';
 
+// ✅ FIX 2 & 3: Extract typing indicator into its own StatefulWidget
+// so its animation rebuilds never affect the parent screen.
+class _TypingIndicator extends StatefulWidget {
+  const _TypingIndicator();
+
+  @override
+  State<_TypingIndicator> createState() => _TypingIndicatorState();
+}
+
+class _TypingIndicatorState extends State<_TypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // One controller drives all three dots with staggered intervals
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget _dot(double begin) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        // Stagger each dot by offsetting its opacity curve
+        final double t = (_controller.value - begin).clamp(0.0, 0.4) / 0.4;
+        final double opacity = Curves.easeInOut.transform(t);
+        return Opacity(
+          opacity: 0.3 + 0.7 * opacity,
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              shape: BoxShape.circle,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(10),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _dot(0.0),
+            const SizedBox(width: 4),
+            _dot(0.2),
+            const SizedBox(width: 4),
+            _dot(0.4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
@@ -20,6 +92,20 @@ class _ChatScreenState extends State<ChatScreen> {
   bool isTyping = false;
   bool _isLoadingHistory = false;
 
+  // ✅ FIX 1: Use addPostFrameCallback so scroll runs AFTER the
+  // new message is fully laid out — maxScrollExtent is always accurate.
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   Future<void> _loadMessages() async {
     setState(() => _isLoadingHistory = true);
     try {
@@ -27,20 +113,14 @@ class _ChatScreenState extends State<ChatScreen> {
       if (token == null || token.isEmpty) {
         if (!mounted) return;
         setState(() => _isLoadingHistory = false);
-        print('Chat history load skipped: token not available yet.');
         return;
       }
 
       final response = await _apiService.getChatHistory();
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       if (!response.isSuccess) {
         setState(() => _isLoadingHistory = false);
-        print(
-          'Chat history failed: status=${response.statusCode}, message=${response.message}',
-        );
         if ((response.message ?? '').isNotEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(response.message!)),
@@ -48,24 +128,21 @@ class _ChatScreenState extends State<ChatScreen> {
         }
         return;
       }
+final loaded = (response.data ?? [])
+    .map<Map<String, dynamic>>(
+      (item) => {'text': item.message, 'isMe': !item.isBot},
+    )
+    .toList(); // now guaranteed List<Map<String, dynamic>>
 
-      final loaded = (response.data ?? [])
-          .map(
-            (item) => {
-              'text': item.message,
-              'isMe': !item.isBot,
-            },
-          )
-          .toList();
       setState(() {
         messages = loaded;
         _isLoadingHistory = false;
       });
-      _scrollToBottom();
+
+      _scrollToBottom(); // ✅ will fire after frame is built
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoadingHistory = false);
-      print('Chat history exception: $e');
     }
   }
 
@@ -86,37 +163,27 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_controller.text.trim().isEmpty) return;
     final messageText = _controller.text.trim();
 
-    final userMsg = {
-      "text": messageText,
-      "isMe": true
-    };
-
     setState(() {
-      messages.add(userMsg);
+      messages.add({'text': messageText, 'isMe': true});
       isTyping = true;
     });
 
     _controller.clear();
-    _scrollToBottom();
+    _scrollToBottom(); // ✅ scrolls after user bubble is rendered
+
     try {
       final token = await AuthStorage.getToken();
       if (token == null || token.isEmpty) {
         if (!mounted) return;
         setState(() => isTyping = false);
-        print('Chat send skipped: token not available yet.');
         return;
       }
 
       final response = await _apiService.sendMessage(messageText);
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       if (!response.isSuccess || response.data == null) {
         setState(() => isTyping = false);
-        print(
-          'Chat send failed: status=${response.statusCode}, message=${response.message}',
-        );
         if ((response.message ?? '').isNotEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(response.message!)),
@@ -129,29 +196,15 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         isTyping = false;
         if (botMessage != null) {
-          messages.add({
-            'text': botMessage.message,
-            'isMe': false,
-          });
+          messages.add({'text': botMessage.message, 'isMe': false});
         }
       });
-      _scrollToBottom();
+
+      _scrollToBottom(); // ✅ scrolls after bot bubble is rendered
     } catch (e) {
       if (!mounted) return;
       setState(() => isTyping = false);
-      print('Chat send exception: $e');
     }
-  }
-
-  /// ✅ Scroll لآخر رسالة
-  void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
-        _scrollController.jumpTo(
-          _scrollController.position.maxScrollExtent,
-        );
-      }
-    });
   }
 
   Widget buildMessage(Map msg) {
@@ -159,16 +212,14 @@ class _ChatScreenState extends State<ChatScreen> {
     final theme = Theme.of(context);
 
     return Align(
-      alignment:
-          isMe ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin:
-            const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+        margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isMe
               ? (theme.brightness == Brightness.light
-                  ? AppColors.primary // 🔥 أزرق في اللايت
+                  ? AppColors.primary
                   : theme.colorScheme.primary)
               : theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(15),
@@ -186,53 +237,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  /// ✅ dots typing indicator
-  Widget typingIndicator() {
-    return Padding(
-      padding: const EdgeInsets.all(10),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _dot(0),
-            const SizedBox(width: 4),
-            _dot(200),
-            const SizedBox(width: 4),
-            _dot(400),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _dot(int delay) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.3, end: 1),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeInOut,
-      onEnd: () {
-        Future.delayed(Duration(milliseconds: delay), () {
-          if (mounted) setState(() {});
-        });
-      },
-      builder: (context, value, child) {
-        final theme = Theme.of(context);
-        return Opacity(
-          opacity: value,
-          child: Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.onSurfaceVariant,
-              shape: BoxShape.circle,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -241,11 +245,10 @@ class _ChatScreenState extends State<ChatScreen> {
       child: SafeArea(
         child: Column(
           children: [
-
             /// 🔝 TOP BAR
             Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 10),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -261,8 +264,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     alignment: Alignment.centerRight,
                     child: CircleAvatar(
                       radius: 18,
-                      backgroundImage:
-                          AssetImage('assets/images/bot.png'),
+                      backgroundImage: AssetImage('assets/images/bot.png'),
                     ),
                   ),
                 ],
@@ -273,7 +275,8 @@ class _ChatScreenState extends State<ChatScreen> {
             Expanded(
               child: _isLoadingHistory
                   ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.primary),
+                      child: CircularProgressIndicator(
+                          color: AppColors.primary),
                     )
                   : ListView.builder(
                       controller: _scrollController,
@@ -281,17 +284,17 @@ class _ChatScreenState extends State<ChatScreen> {
                       itemBuilder: (context, index) {
                         if (index < messages.length) {
                           return buildMessage(messages[index]);
-                        } else {
-                          return typingIndicator();
                         }
+                        // ✅ FIX 2 & 3: Use the isolated widget — zero parent rebuilds
+                        return const _TypingIndicator();
                       },
                     ),
             ),
 
             /// ✏️ INPUT
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 6),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               margin: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
@@ -305,14 +308,15 @@ class _ChatScreenState extends State<ChatScreen> {
                       controller: _controller,
                       onSubmitted: (_) => sendMessage(),
                       style: TextStyle(
-                        color: theme.brightness == Brightness.light 
-                            ? Colors.black 
+                        color: theme.brightness == Brightness.light
+                            ? Colors.black
                             : Colors.white,
                         fontFamilyFallback: const ['Arial', 'sans-serif'],
                       ),
                       decoration: const InputDecoration(
                         hintText: "Type message...",
-                        hintStyle: TextStyle(fontFamilyFallback: ['Arial', 'sans-serif']),
+                        hintStyle: TextStyle(
+                            fontFamilyFallback: ['Arial', 'sans-serif']),
                         border: InputBorder.none,
                       ),
                     ),

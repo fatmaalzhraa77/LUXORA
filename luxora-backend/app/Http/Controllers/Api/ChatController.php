@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ChatMessage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class ChatController extends Controller
 {
@@ -20,13 +21,30 @@ class ChatController extends Controller
             'is_bot' => false,
         ]);
 
-        // Basic Arabic detection (checking for Arabic characters)
-        $isArabic = preg_match('/[\x{0600}-\x{06FF}]/u', $request->message);
+        // Get chat history for context
+        $chatHistory = $request->user()->chatMessages()->orderBy('created_at', 'asc')->get();
+        $messagesForML = [];
+        foreach ($chatHistory as $msg) {
+            $messagesForML[] = [
+                'role' => $msg->is_bot ? 'assistant' : 'user',
+                'content' => $msg->message
+            ];
+        }
 
-        if ($isArabic) {
-            $botResponseText = "هذا رد تجريبي على رسالتك: " . $request->message;
-        } else {
-            $botResponseText = "This is a simulated response to: " . $request->message;
+        // Call ML API
+        try {
+            $mlResponse = Http::timeout(30)->post('http://localhost:8001/chat', [
+                'messages' => $messagesForML
+            ]);
+
+            if ($mlResponse->successful()) {
+                $mlData = $mlResponse->json();
+                $botResponseText = $mlData['bot_message']['message'];
+            } else {
+                $botResponseText = "Sorry, I couldn't connect to the AI service. Please try again later.";
+            }
+        } catch (\Exception $e) {
+            $botResponseText = "Sorry, an error occurred: " . $e->getMessage();
         }
 
         // Save bot response

@@ -12,7 +12,7 @@ import 'screens/home/gallery_store.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await loadFavorites(); // 🔥 تحميل الفافوريت
+  await loadFavorites(); //  تحميل الفافوريت
   await GalleryStore.init();
 
   runApp(
