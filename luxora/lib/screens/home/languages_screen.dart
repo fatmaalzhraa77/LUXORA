@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/app_background.dart';
 import '../../core/app_colors.dart';
+import '../../core/language_provider.dart';
 
 class LanguagesScreen extends StatefulWidget {
   const LanguagesScreen({super.key});
@@ -10,7 +12,6 @@ class LanguagesScreen extends StatefulWidget {
 }
 
 class _LanguagesScreenState extends State<LanguagesScreen> {
-  String selectedLanguage = "English"; // اللغة المختارة افتراضياً
   List<String> languages = [
     "English",
     "Arabic",
@@ -44,6 +45,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final languageProvider = context.watch<LanguageProvider>();
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
@@ -98,13 +100,11 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                       String lang = filteredLanguages[index];
                       return ListTile(
                         title: Text(lang),
-                        trailing: selectedLanguage == lang
+                        trailing: languageProvider.selectedLanguage == lang
                             ? const Icon(Icons.check, color: AppColors.primary)
                             : null,
-                        onTap: () {
-                          setState(() {
-                            selectedLanguage = lang;
-                          });
+                        onTap: () async {
+                          await languageProvider.setLanguage(lang);
                         },
                       );
                     },

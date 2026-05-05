@@ -7,6 +7,7 @@ import 'core/session_navigation.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/home/favorites.dart'; // ✅ مهم
 import 'core/theme_provider.dart'; // Import ThemeProvider from the separate file
+import 'core/language_provider.dart';
 import 'screens/home/gallery_store.dart';
 
 void main() async {
@@ -16,8 +17,11 @@ void main() async {
   await GalleryStore.init();
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
+      ],
       child: const MyApp(),
     ),
   );

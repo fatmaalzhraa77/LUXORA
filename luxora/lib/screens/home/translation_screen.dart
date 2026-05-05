@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
+import '../../core/language_provider.dart';
 import '../../services/ml_api_service.dart';
 import '../../services/api_service.dart';
 import '../../widgets/app_background.dart';
@@ -12,14 +14,14 @@ class TranslationScreen extends StatefulWidget {
   /// Pass [savedTranslation] when opening from Gallery (already translated).
   final String? savedTranslation;
   final String? galleryEntryId;
-  final String initialLanguage;
+  final String? initialLanguage;
   
   const TranslationScreen({
     super.key,
     required this.imageFile,
     this.savedTranslation,
     this.galleryEntryId,
-    this.initialLanguage = 'English',
+    this.initialLanguage,
   });
 
   @override
@@ -28,7 +30,7 @@ class TranslationScreen extends StatefulWidget {
 
 class _TranslationScreenState extends State<TranslationScreen> {
   // ── State ────────────────────────────────────────────────────
-  String _selectedLanguage = 'English';
+  late String _selectedLanguage;
   String? _translation;
   bool _isLoading = false;
   String? _error;
@@ -53,7 +55,11 @@ class _TranslationScreenState extends State<TranslationScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedLanguage = widget.initialLanguage;
+    if (widget.initialLanguage != null) {
+      _selectedLanguage = widget.initialLanguage!;
+    } else {
+      _selectedLanguage = Provider.of<LanguageProvider>(context, listen: false).selectedLanguage;
+    }
     if (widget.savedTranslation != null) {
       _translation = widget.savedTranslation;
       _isSaved = true;
